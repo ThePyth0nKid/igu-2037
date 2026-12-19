@@ -401,7 +401,7 @@ bool AIguKoerper::ZieheFigurAn(const FSoftObjectPath& Netz)
 {
 	USkeletalMesh* Figur = Netz.IsNull() ? nullptr : Cast<USkeletalMesh>(Netz.TryLoad());
 	GetMesh()->SetSkeletalMeshAsset(Figur);
-	Klotz->SetVisibility(Figur == nullptr);
+	Klotz->SetVisibility(Figur == nullptr && bKlotzZeigen);
 	UE_LOG(LogIgu, Display, TEXT("Figur %s: %s"), *FigurNummer.ToString(), Figur ? *Figur->GetPathName() : TEXT("Klotz, Netz fehlt"));
 	return Figur != nullptr;
 }

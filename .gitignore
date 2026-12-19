@@ -24,5 +24,5 @@ __pycache__/
 .env
 .env.*
 .mcp.json
-# Arbeitsregeln mit privaten Pfaden. Vor dem Veröffentlichen neutral fassen, dann hier streichen.
+# Arbeitsregeln für unsere Rechner, sie bleiben lokal.
 .claude/

@@ -83,7 +83,7 @@ namespace
 		double Schulter;
 	};
 	constexpr FArmzug ArmLauf = {4.0, 32.0, 88.0, 10.0, 14.0, 14.0, 6.0, 3.0, 0.8, 4.0};
-	// Vorbild Carl Lewis und T-1000: vorn die Hand auf Gesichtshöhe, hinten der Ellbogen hoch und fest, die Hand an der Hüfte.
+	// Vorbild sind Sprinter mit offener Hand: vorn die Hand auf Gesichtshöhe, hinten der Ellbogen hoch und fest, die Hand an der Hüfte.
 	constexpr FArmzug ArmSprint = {8.0, 50.0, 97.0, 5.0, 9.0, 12.0, 11.0, 4.5, 1.0, 6.0};
 
 	/** Wie die Hand je Clip aussieht, 0 bis 1. Im Clip ist sie eine Faust wie um einen Stab. */

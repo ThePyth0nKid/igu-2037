@@ -11,10 +11,12 @@ Ein Mensch, Nelson, entscheidet. Gebaut wird mit KI-Agenten, jeder mit einer fes
 | **Team Rot** | versucht, das fertige Stück kaputtzumachen | |
 | **Der Fremde** | sieht nur Bilder oder Text und erzählt nach, was er verstanden hat | vorher etwas erfahren |
 
+Alle Rollen außer Nelson sind KI-Agenten, auch der Fremde. Wo echte Menschen testen, steht es dabei.
+
 ## Vier Regeln
 1. **Fertig ist, was Testbericht und Clip zeigen.** Fehlt der Bericht, ist der Test durchgefallen.
-2. **Jeder Test hat eine Sabotage.** Wir bauen den Fehler absichtlich ein. Bleibt der Test grün, taugt er nichts.
-3. **Erst grau, dann schön.** Klötze in den richtigen Maßen mit echter Steuerung, bis ein Fremder es versteht.
+2. **Zu einem Test gehört eine Sabotage.** Wir bauen den Fehler absichtlich ein. Bleibt der Test grün, taugt er nichts. Stand 19.12.2026 haben alle 25 Tests mindestens eine.
+3. **Erst grau, dann schön.** Klötze in den richtigen Maßen mit echter Steuerung, bis jemand Fremdes es versteht.
 4. **Grün heißt nicht gut.** Ob sich etwas richtig anfühlt, entscheidet ein Mensch. Warum, steht im [Tagebuch](TAGEBUCH.md).
 
 ## Tore
@@ -22,6 +24,6 @@ Ein Mensch, Nelson, entscheidet. Gebaut wird mit KI-Agenten, jeder mit einer fes
 |---|---|---|
 | Geschichte | den Text | so bauen wir sie grau |
 | Grau | ein Spiel zum Doppelklicken | versteht man es, macht es Spaß? |
-| Fremde | Zahlen und Aufnahmen von sechs Leuten | behalten, ändern, streichen |
+| Fremde | Zahlen und Aufnahmen von sechs echten Leuten | behalten, ändern, streichen |
 | Look | Bilder mit Preis | Geld ausgeben oder nicht |
 | Öffentlich | eine Prüfliste | ja oder nein |

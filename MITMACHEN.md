@@ -18,4 +18,7 @@ Das Projekt ist am Anfang. Am meisten hilft gerade, wenn du es auf deinem Rechne
 - Figuren nach echten Menschen ohne deren schriftliche Zusage
 - Schusswaffen, Gewalt gegen Menschen, Anleitungen zum Beschädigen echter Kameras
 
-Fremde `.uasset`-Dateien öffnen wir nur in einer getrennten Umgebung. Rechne damit, dass das dauert.
+Fremde `.uasset`-Dateien, `*.Build.cs`, `.uproject` und Python-Skripte laufen bei uns nur in einer getrennten Umgebung. Rechne damit, dass das dauert.
+
+## Sicherheitslücke gefunden?
+Bitte nicht als offenes Issue. Auf GitHub unter **Security → Report a vulnerability** melden, dann sehen nur wir es.

@@ -302,7 +302,10 @@ bool FIguTabelle::RunTest(const FString&)
 {
 	TArray<FString> Maengel;
 	FString Text;
-	TestTrue(TEXT("Die Tabelle ist lesbar"), FFileHelper::LoadFileToString(Text, *FIguBewegung::Datei()));
+	// Geprüft wird die Tabelle, die mit dem Spiel kommt. Die Sabotage legt eine kaputte Kopie davon unter.
+	FString Ausgeliefert = FIguBewegung::Datei();
+	FParse::Value(FCommandLine::Get(), TEXT("IguAusgeliefert="), Ausgeliefert);
+	TestTrue(TEXT("Die Tabelle ist lesbar"), FFileHelper::LoadFileToString(Text, *Ausgeliefert));
 	FIguBewegung::AusText(Text, Maengel);
 	TestEqual(TEXT("Mängel in der ausgelieferten Tabelle"), FString::Join(Maengel, TEXT(" | ")), FString());
 
@@ -567,7 +570,7 @@ bool FIguHaende::RunTest(const FString&)
 	{
 		return true;
 	}
-	// Nelson, 19.12.: „als würde er irgendwas halten“. Vorbild: Carl Lewis und der T-1000, offene Hand, gerades Handgelenk. Grad und cm.
+	// Nelson, 19.12.: „als würde er irgendwas halten“. Vorbild: Sprinter mit offener Hand und geradem Handgelenk. Grad und cm.
 	struct FFall { const TCHAR* Name; bool bLaeuft; bool bGehen; bool bSprint; double Krumm; double Gelenk; double Ring; double Kante; double Luecke; };
 	struct FSpur { double Krumm = 0.0; double Gelenk = 0.0; double Ring = 999.0; double Kante = 0.0; double Luecke = 0.0; };
 	for (const FFall& Fall : {FFall{TEXT("Stehen"), false, false, false, 50.0, 12.0, 4.0, 45.0, 4.0}, FFall{TEXT("Gehen"), true, true, false, 50.0, 12.0, 4.0, 45.0, 4.0}, FFall{TEXT("Laufen"), true, false, false, 15.0, 8.0, 6.0, 40.0, 2.2}, FFall{TEXT("Sprint"), true, false, true, 10.0, 5.0, 6.0, 40.0, 2.0}})
@@ -834,7 +837,11 @@ bool FIguPuste::RunTest(const FString&)
 		}
 		const UIguLaufBild* Bild = Cast<UIguLaufBild>(Lage.Koerper->GetMesh()->GetAnimInstance());
 		TestTrue(FString::Printf(TEXT("Er steht wirklich an der Wand (%.1f m/s)"), Lage.Tempo), Lage.Tempo < 0.3);
-		TestTrue(FString::Printf(TEXT("An der Wand kippt er nicht vor (%.1f Grad, höchstens 3)"), Bild ? Bild->HoleLage().Vorlehnen : 99.f), Bild && FMath::Abs(Bild->HoleLage().Vorlehnen) <= 3.0);
+		// Ein Klotz hat keine Haltung. Mit Figur muss das Laufbild da sein.
+		if (!IguRennen::OhneFiguren(this))
+		{
+			TestTrue(FString::Printf(TEXT("An der Wand kippt er nicht vor (%.1f Grad, höchstens 3)"), Bild ? Bild->HoleLage().Vorlehnen : 99.f), Bild && FMath::Abs(Bild->HoleLage().Vorlehnen) <= 3.0);
+		}
 		return true;
 	}));
 	return true;

@@ -25,6 +25,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "IGU")
 	bool bAufgebaut = true;
 
+	/** Dicke der Slalomstangen in m. Sehr dick heißt: Er bleibt hängen. Damit zeigen wir, dass der Slalomtest es merkt. */
+	UPROPERTY(Config, EditAnywhere, Category = "IGU")
+	double SlalomDicke = 0.15;
+
 	static constexpr double GeradeLaenge = 100.0;
 
 	static constexpr double SlalomY = 15.0;

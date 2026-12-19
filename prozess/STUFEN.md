@@ -5,10 +5,10 @@ Stand 19.12.2026. Jede Stufe endet so, dass man sie selbst spielen kann. Termine
 | Nr. | Stufe | Inhalt | Fertig heißt |
 |---|---|---|---|
 | 0 | **Du rennst** (läuft) | Laufen, Sprinten, Kamera, Testlauf, fertiges Paket | Man rennt fünf Minuten und will nicht aufhören |
-| 1 | **Licht machen** | Aufwachen, ein erster Stromkreis, eine Taschenlampe mit echten Drähten | Ein Fremder baut die Lampe ohne Hilfe |
-| 2 | **Das Licht gegenüber** | Morsen mit Licht, ein Kamera-Auge, eine Überfahrt | Sechs Fremde morsen ihr erstes Wort ohne Hilfe |
+| 1 | **Licht machen** | ein erster Stromkreis, eine Taschenlampe mit echten Drähten | Ein Mensch, der das Spiel nicht kennt, baut die Lampe ohne Hilfe |
+| 2 | **Das Licht gegenüber** | Morsen mit Licht, ein Kamera-Auge | Sechs fremde Menschen morsen ihr erstes Wort ohne Hilfe |
 | 3 | **Der Kampf** | Schlagen, Ausweichen, Zerlegen, Verlieren | Man verliert und will sofort noch mal |
-| 4 | **Die ganze Stunde in Grau** | alles zusammen, mit Klötzen | Sechs Fremde spielen von Anfang bis Ende |
+| 4 | **Die ganze Stunde in Grau** | alles zusammen, mit Klötzen | Sechs fremde Menschen spielen von Anfang bis Ende |
 | 5 | **Schön und laut** | Look, Licht, Stimmen, Klang, Musik | Es sieht aus wie im Kopf und läuft weiter flüssig |
 
 ## Daran messen wir uns

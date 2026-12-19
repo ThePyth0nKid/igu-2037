@@ -54,7 +54,7 @@ Wer dort die Werte abholt, bekommt die des vorigen Bildes. Bei festen 60 Bildern
 Die Kapsel springt auf jeder Stufe um 17 cm. Glättet man den Abstand zur Kapsel, glättet man den Sprung in den Fuß hinein. Höhe je Fuß in der Welt merken, im Stand festhalten, Körper und Kamera mit einem Filter führen, der Ort und Steigung verfolgt. Kopf ruckt danach 2 bis 3 cm statt 10.
 
 ## 166. Grüne Tests und trotzdem „Rennen im Sitzen“ (19.12.2026, M0 Etappe 2)
-Rutschen, Schrittzahl, Wippen und Haltung waren grün, der Fremde sah sofort gebeugte Knie. Ursache: Standzeit im Clip zu kurz, darum kein Abdruck. Läufer stehen bei 4,5 m/s rund 0,2 s und einen Meter Weg lang, der größere Teil davon hinter der Hüfte. Seitdem misst der Test auch die Kniebeugung beim Abdruck (20 Grad).
+Rutschen, Schrittzahl, Wippen und Haltung waren grün, ein KI-Agent ohne Vorwissen sah sofort gebeugte Knie. Ursache: Standzeit im Clip zu kurz, darum kein Abdruck. Läufer stehen bei 4,5 m/s rund 0,2 s und einen Meter Weg lang, der größere Teil davon hinter der Hüfte. Seitdem misst der Test auch die Kniebeugung beim Abdruck (20 Grad).
 
 ## 167. „Hampelmann“: Arme im freien Sprintclip schwingen nie nach vorn (19.12.2026, M0 Etappe 2, Nelsons Urteil)
 Gemessen im Clip: Oberarm −87 bis −9 Grad, 30 bis 83 Grad abgespreizt, Hüfte dreht 2 Grad. Richtwert Sprinter: −60 bis +45, 10 bis 15, rund 10 Grad. Einzelne Winkel zurechtbiegen reichte nicht, der Armzug wird jetzt ganz gerechnet (`FuehreArme`), im Takt des gegenüberliegenden Beins. Vorher alle Gelenkwinkel über einen Doppelschritt ausgeben lassen, dann sieht man es in einer Tabelle. Alle Tests waren grün, und es sah trotzdem falsch aus: Seitdem misst `SprintForm` die Form.
@@ -75,7 +75,7 @@ Wer Umschalt hielt, kam auch im Stehen nie zu Atem. Wer dauernd sprang, lief end
 Die Brust drehte im Sprint 63 Grad, beim Laufen 84 und bei zwei Dritteln Stick 72. Die erste Korrektur wuchs nur mit dem Laufgewicht und ließ in der Mischung rechnerisch 26 Grad übrig, mehr als im vollen Lauf. Nelson hatte „zeitweise“ gesagt. Jede Korrektur an gemischten Clips auch bei halbem Stick, beim Antritt und im Sprung messen. Der Code-Prüfer hat es nachgerechnet.
 
 ## 173. Beruhigen nimmt Kraft weg (19.12.2026, M0 Etappe 2)
-Von 63 auf 15 Grad Brustdrehung war zu viel. Zwei Fremde zogen blind die alte Fassung vor: Rücken „wie ein Brett“, hinterer Unterarm „baumelt wie bei einer Marionette“. Jetzt sind es 24 Grad, der Ellbogen bleibt hinten bei 90 Grad gebeugt, das Schulterblatt schiebt 6 Grad mit. Wie viel Brust richtig ist, ist Geschmack, darum steht es als `BrustDrehen` in der Tabelle. Sagt Nelson „zu viel“, zuerst halbieren und nicht abschalten. Danach blind vergleichen, von hinten und von der Seite.
+Von 63 auf 15 Grad Brustdrehung war zu viel. Zwei KI-Agenten ohne Vorwissen zogen blind die alte Fassung vor: Rücken „wie ein Brett“, hinterer Unterarm „baumelt wie bei einer Marionette“. Jetzt sind es 24 Grad, der Ellbogen bleibt hinten bei 90 Grad gebeugt, das Schulterblatt schiebt 6 Grad mit. Wie viel Brust richtig ist, ist Geschmack, darum steht es als `BrustDrehen` in der Tabelle. Sagt Nelson „zu viel“, zuerst halbieren und nicht abschalten. Danach blind vergleichen, von hinten und von der Seite.
 
 ## 174. Im freien Gehclip dreht die Hüfte verkehrt herum (19.12.2026, M0 Etappe 2)
 Sie ging zusammen mit der Brust statt dagegen, gegengleich waren 8 % der Bilder statt über 75. Gefunden hat es erst der neue Brusttest mit dem Fall „Gehen“. Offen: Beim Gehen schwingen die Arme kaum hinter den Körper.

@@ -30,6 +30,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "IGU")
 	FSoftObjectPath FigurNetz;
 
+	/** Aus: Fehlt das Netz, sieht man gar nichts statt eines Klotzes. Nur für die Sabotage. */
+	UPROPERTY(Config)
+	bool bKlotzZeigen = true;
+
 	/** Aus: Keine Taste ist belegt. Nur, um zu zeigen, dass der Test es merkt. */
 	UPROPERTY(Config)
 	bool bTastenBelegt = true;

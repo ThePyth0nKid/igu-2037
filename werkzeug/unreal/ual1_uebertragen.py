@@ -76,7 +76,7 @@ if not eal.does_asset_exist(pfad):
     c.assign_ik_rig_to_all_ops(T, rig_z)
     c.auto_map_chains(unreal.AutoMapChainType.EXACT, True)
     for i in range(c.get_num_retarget_ops()):
-        # Das Becken ist bei uns zugleich die Wurzel, sonst zählt seine Höhe doppelt (Falle 56).
+        # Das Becken ist bei uns zugleich die Wurzel, sonst zählt seine Höhe doppelt.
         if str(c.get_op_name(i)) == "Root Motion":
             c.set_retarget_op_enabled(i, False)
     # Die Quelle steht mit waagerechten Armen, unsere Figur mit gesenkten.

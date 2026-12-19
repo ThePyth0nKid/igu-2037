@@ -1,6 +1,6 @@
 """Rechnet aus Saved/Messung/laufclips.json aus, was das Spiel über jeden Laufclip wissen muss.
 
-Standphase nach Falle 64: Ballen höchstens 1,5 cm über seinem tiefsten Punkt UND nach hinten unterwegs.
+Als Standphase zählt: Ballen höchstens 1,5 cm über seinem tiefsten Punkt UND nach hinten unterwegs.
 Schreibt Content/Daten/Laufclips.csv: Tempo, bei dem der Fuß nicht rutscht, wann jeder Fuß mitten im Stand ist und wo sein Ballen dann liegt (cm vor dem Nullpunkt)
 und wie weit der Rumpf im Mittel nach vorn neigt (Grad).
 „L“ und „R“ heißen hier wie im Skelett.

@@ -22,12 +22,17 @@ Alle Werte stehen in `Content/Daten/Bewegung.csv`, jede Zeile mit Einheit und Er
 Wird neu gepackt, fragt das Werkzeug vorher, ob deine geänderte Tabelle gelten soll. Eine Sicherung legt es immer an.
 
 ## Bauen und prüfen
-Gebraucht werden Windows, Unreal Engine 5.9, Visual Studio 2022 mit C++ (Compiler 14.44.35211 oder neuer aus dieser Reihe) und Python 3.
+Gebraucht werden:
+- Windows, Unreal Engine 5.9 und Visual Studio 2022 mit C++ (Compiler 14.44.35211 oder neuer aus dieser Reihe)
+- Python 3, dazu ffmpeg im Suchpfad für `start`, `probe` und `clip`
+- mindestens 50 GB freier Platz, für `clip` 60 GB. Darunter bricht das Werkzeug ab
+- beim Packen mindestens 4,5 GB freier Arbeitsspeicher, beim Testen 3,5 GB
 
 ```
 python werkzeug/igu.py bauen      Editor-Fassung übersetzen
 python werkzeug/igu.py test       Tests ohne Fenster fahren
 python werkzeug/igu.py paket      fertiges Spiel nach Paket/ bauen
+python werkzeug/igu.py start      fertiges Spiel starten wie per Doppelklick, ein Bild machen, beenden
 python werkzeug/igu.py probe      ein Autopilot läuft die Strecke, gemessen wird die Bildrate
 python werkzeug/igu.py clip       dieselbe Runde als Video
 ```
@@ -36,10 +41,22 @@ Liegt Unreal woanders, die Umgebungsvariable `IGU_UE` auf den Ordner `UE_5.9` se
 
 Welche Compiler-Version wirklich installiert ist, steht in den Eigenschaften von `cl.exe`. Der Ordnername `14.44.35207` bleibt auch bei neueren Fassungen gleich.
 
-**Noch nicht geprüft:** Bau und Start auf einem fremden Rechner, Bau ohne den Ordner `Content/`, die Shipping-Fassung und ein echtes Gamepad in der Hand.
+Immer nur einen Bau gleichzeitig laufen lassen. `paket` wartet nicht auf einen anderen, sondern bricht ab.
+
+**Noch nicht geprüft:** Bau und Start auf einem fremden Rechner, die Shipping-Fassung und ein echtes Gamepad in der Hand.
 
 ## Ohne Figuren
-Die Netze der Figuren liegen nicht in diesem Repo. Tests dann mit `--ohne-figuren` fahren. Fehlt ein Netz, steht ein Klotz in richtiger Größe da, und das Spiel läuft trotzdem.
+Die Netze der Figuren und ihr Skelett liegen nicht in diesem Repo. Häng darum an jeden Befehl außer `bauen` den Schalter an:
+
+```
+python werkzeug/igu.py test --ohne-figuren
+python werkzeug/igu.py paket --ohne-figuren
+python werkzeug/igu.py clip --ohne-figuren
+```
+
+Dann steht ein Klotz in richtiger Größe da. Er läuft, sprintet und springt, hat aber keine Arme und Beine. Acht der 25 Tests melden deshalb nur „übersprungen“, denn ohne Figur gibt es keine Füße und Hände zu messen. Die Bewegungsclips in `Content/Bewegung/` brauchen das Skelett und bleiben so ungenutzt.
+
+Geprüft am 19.12.2026 mit einem frischen Klon auf unserem eigenen Rechner: bauen, testen, packen und eine Runde im fertigen Spiel. `start` und `probe` sind so noch nicht gelaufen.
 
 ## Woher die Bewegungen kommen
 Stehen, Gehen, Laufen, Sprint und Springen stammen aus der „Universal Animation Library“ von Quaternius, CC0, siehe `Quellen/Quaternius_UAL1/HERKUNFT.md`. Schrittlänge, Schrittfrequenz, Haltung, Arme und Hände rechnet das Spiel selbst, nach Messwerten echter Läufer.

@@ -51,7 +51,7 @@ void AIguTeststrecke::BeginPlay()
 
 	for (int32 Nr = 0; Nr < SlalomStangen; ++Nr)
 	{
-		Quader(FVector(SlalomX + Nr * SlalomAbstand, SlalomY, 1.0), FVector(0.15, 0.15, 2.0), 0.0, Signal);
+		Quader(FVector(SlalomX + Nr * SlalomAbstand, SlalomY, 1.0), FVector(SlalomDicke, SlalomDicke, 2.0), 0.0, Signal);
 	}
 
 	// Rampe: ein dickes Brett, dessen Oberseite genau von 0 auf Podesthöhe steigt.

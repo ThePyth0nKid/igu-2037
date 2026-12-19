@@ -48,7 +48,10 @@ SABOTAGEN = {
     "linien": (_PLATZ + "RasterReichweite=0", "IGU.Fundament.PlatzHatLinien"),
     "figur": ("-ini:Game:[/Script/IgoultraUniversum.IguKoerper]:FigurNetz=/Game/Fehlt/Fehlt.Fehlt", "IGU.Fundament.KoerperSteht"),
     "strecke": ("-ini:Game:[/Script/IgoultraUniversum.IguTeststrecke]:bAufgebaut=False", "IGU.Rennen.RampeUndTreppe"),
-    # Ein Wort mit = darin ändert einen Wert der Prüftabelle.
+    "klotz": ("-ini:Game:[/Script/IgoultraUniversum.IguKoerper]:bKlotzZeigen=False", "IGU.Fundament.KlotzOhneNetz"),
+    "slalom": ("-ini:Game:[/Script/IgoultraUniversum.IguTeststrecke]:SlalomDicke=4", "IGU.Rennen.Slalom"),
+    "tabelle": ("ausgeliefert:SprintTempo=schnell", "IGU.Rennen.Tabelle"),
+    # Ein Wort mit = darin ändert einen Wert der Prüftabelle, mit ausgeliefert: davor eine Kopie der Tabelle, die mit dem Spiel kommt.
     "tempo": ("SprintTempo=6,5", "IGU.Rennen.Sprint100m"),
     "gehen": ("GehenTempo=2,0", "IGU.Rennen.DreiTempi"),
     "bremse": ("Bremsen=4", "IGU.Rennen.Auslaufen"),
@@ -257,13 +260,15 @@ def mit_sabotage(befehl, name, ordner):
     schalter = SABOTAGEN[name][0] if name else ""
     if not schalter or schalter.startswith("-"):
         return befehl + [f"-IguTabelle={PRUEFTABELLE}"] + ([schalter] if schalter else [])
-    feld, wert = schalter.split("=")
-    text, zahl = re.subn(rf"(?m)^{feld};[^;]*", f"{feld};{wert}", PRUEFTABELLE.read_text(encoding="utf-8"))
+    art, _, zuweisung = schalter.rpartition(":")
+    feld, wert = zuweisung.split("=")
+    quelle = WURZEL / TABELLE if art else PRUEFTABELLE
+    text, zahl = re.subn(rf"(?m)^{feld};[^;]*", f"{feld};{wert}", quelle.read_text(encoding="utf-8"))
     if zahl != 1:
-        raise Abbruch(f"{feld} steht {zahl}-mal in der Prüftabelle")
-    kopie = ordner / "bewegung.csv"
+        raise Abbruch(f"{feld} steht {zahl}-mal in {quelle.name}")
+    kopie = ordner / ("ausgeliefert.csv" if art else "bewegung.csv")
     kopie.write_text(text, encoding="utf-8")
-    return befehl + [f"-IguTabelle={kopie}"]
+    return befehl + ([f"-IguTabelle={PRUEFTABELLE}", f"-IguAusgeliefert={kopie}"] if art else [f"-IguTabelle={kopie}"])
 
 
 def neuer_ordner(art):
@@ -354,9 +359,10 @@ def koerper_pruefungen(b, a):
         "Sohlen berühren den Boden": abs(b.get("sohle_ueber_boden_cm", 999)) <= 0.5,
         "Körper ist 1,60 bis 2,00 m hoch": 160 <= b.get("koerperhoehe_cm", 0) <= 200,
         "Tabelle wurde gelesen": b.get("tabelle_gelesen") is True,
-        "Alle Laufclips sind da": a.ohne_figuren or b.get("laufbild_vollstaendig") is True,
-        "Es ist die Figur, kein Klotz": a.ohne_figuren or b.get("figur") not in (None, "", "Klotz"),
-    }
+    } | ({} if a.ohne_figuren else {
+        "Alle Laufclips sind da": b.get("laufbild_vollstaendig") is True,
+        "Es ist die Figur, kein Klotz": b.get("figur") not in (None, "", "Klotz"),
+    })
 
 
 # ---------------------------------------------------------------- Befehle
@@ -478,10 +484,12 @@ def testlauf(a):
 def pruefe_tabelle(a):
     """Im Paket liegt eine Tabelle, an der man dreht. Packen würde sie überschreiben, darum vorher entscheiden."""
     im_paket, im_projekt = PAKET / "Windows" / "IgoultraUniversum" / TABELLE, WURZEL / TABELLE
-    if not im_paket.exists() or not STEMPEL.exists():
+    if not im_paket.exists():
         return
     summe = hashlib.sha256(im_paket.read_bytes()).hexdigest()
-    if summe == json.loads(STEMPEL.read_text(encoding="utf-8")).get("tabelle", summe):
+    # Nach einem gescheiterten Packen fehlt der Stempel. Dann zählt, ob sie von der Tabelle im Projekt abweicht.
+    bekannt = json.loads(STEMPEL.read_text(encoding="utf-8")).get("tabelle") if STEMPEL.exists() else None
+    if summe == (bekannt or hashlib.sha256(im_projekt.read_bytes()).hexdigest()):
         return
     sicher = WURZEL / "Saved" / "Tabellen" / time.strftime("Bewegung_%Y-%m-%d_%H%M%S.csv")
     sicher.parent.mkdir(parents=True, exist_ok=True)
@@ -495,16 +503,20 @@ def pruefe_tabelle(a):
 
 
 def paket(a):
+    if not a.ohne_figuren and not (WURZEL / "Content" / "Figuren").exists():
+        raise Abbruch("Die Figuren liegen nicht in diesem Repo. Mit --ohne-figuren packen, dann steht ein Klotz da")
     pruefe_tabelle(a)
     if bauen(a):
         return 1
     pruefe_platz(4.5, 9.0)
     STEMPEL.unlink(missing_ok=True)
     vorher, log = quellstand(), WURZEL / "Saved" / "Logs" / "paket.log"
+    # Die Laufclips hängen am Skelett der Figuren. Fehlt es, stürzt Unreal beim Packen der Clips ab.
+    kochen = SHADER_SPARSAM + (" -NEVERCOOKDIR=/Game/Bewegung" if a.ohne_figuren else "")
     code = starte([str(engine() / "Build" / "BatchFiles" / "RunUAT.bat"), "BuildCookRun", f"-project={PROJEKT}", "-noP4",
                    "-platform=Win64", "-clientconfig=Development", "-build", "-nocompileeditor", "-cook", "-stage", "-pak",
                    "-archive", f"-archivedirectory={PAKET}", "-unattended", "-utf8output",
-                   f"-ubtargs=-MaxParallelActions={a.parallel}", f"-additionalcookeroptions={SHADER_SPARSAM}"], log, 5400)
+                   f"-ubtargs=-MaxParallelActions={a.parallel}", f"-additionalcookeroptions={kochen}"], log, 5400)
     maengel = log_funde(log)
     if code != 0 or not EXE.exists():
         maengel.append("Unreal hat kein Paket gebaut")
