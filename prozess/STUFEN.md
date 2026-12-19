@@ -1,0 +1,29 @@
+# Stufen bis zur ersten Stunde
+
+Stand 19.12.2026. Jede Stufe endet so, dass man sie selbst spielen kann. Termine gibt es keine, bevor Stufe 2 fertig ist. Erst dann wissen wir, wie schnell wir sind.
+
+| Nr. | Stufe | Inhalt | Fertig heißt |
+|---|---|---|---|
+| 0 | **Du rennst** (läuft) | Laufen, Sprinten, Kamera, Testlauf, fertiges Paket | Man rennt fünf Minuten und will nicht aufhören |
+| 1 | **Licht machen** | Aufwachen, ein erster Stromkreis, eine Taschenlampe mit echten Drähten | Ein Fremder baut die Lampe ohne Hilfe |
+| 2 | **Das Licht gegenüber** | Morsen mit Licht, ein Kamera-Auge, eine Überfahrt | Sechs Fremde morsen ihr erstes Wort ohne Hilfe |
+| 3 | **Der Kampf** | Schlagen, Ausweichen, Zerlegen, Verlieren | Man verliert und will sofort noch mal |
+| 4 | **Die ganze Stunde in Grau** | alles zusammen, mit Klötzen | Sechs Fremde spielen von Anfang bis Ende |
+| 5 | **Schön und laut** | Look, Licht, Stimmen, Klang, Musik | Es sieht aus wie im Kopf und läuft weiter flüssig |
+
+## Daran messen wir uns
+- 60 Bilder je Sekunde in 1440p auf einer RTX 4070, nie unter 45
+- vom Start bis zur Steuerung unter 20 Sekunden, danach kein Ladebildschirm
+- fünf von sechs Fremden kommen ohne Hilfe durch
+- fünf von sechs erzählen richtig nach, was passiert ist
+- kein Absturz in sechs Durchläufen
+
+## Technik, die als Nächstes gebraucht wird
+| Teil | Zustand |
+|---|---|
+| Laufen, Kamera, Tests, Paket | gebaut |
+| Strom, der wirklich rechnet | Vorlage in JavaScript mit 31 Prüfungen, muss nach C++ |
+| Draht greifen, verdrillen, daran ziehen | fehlt |
+| Sätze, Untertitel, Hilfe nach 20, 40 und 60 Sekunden | fehlt |
+| Speichern, Menü, Einstellungen | fehlt |
+| Morsen senden und lesen | Vorlage vorhanden, muss nach C++ |
