@@ -1,4 +1,4 @@
-# IGU 2037
+# Ultra 2037
 
 Das Spiel, gebaut mit Unreal Engine 5.9. Stand: Man rennt. Eine Figur geht, läuft, sprintet und springt über eine Teststrecke mit Slalom, Rampe, Treppe und Lücke.
 

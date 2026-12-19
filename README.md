@@ -1,4 +1,4 @@
-# IGU 2037
+# Ultra 2037
 
 Ein Spiel über Licht, Strom und Funk in einer Stadt, in der alles den Maschinen gehört. Gebaut in Unreal Engine 5.9, offen von Anfang an, samt allem, was dabei schiefgeht.
 
@@ -12,7 +12,7 @@ Ein Spiel über Licht, Strom und Funk in einer Stadt, in der alles den Maschinen
 | aus unseren Fehlern lernen | [prozess/FALLEN.md](prozess/FALLEN.md) |
 | mitmachen | [MITMACHEN.md](MITMACHEN.md) |
 
-**In English:** IGU 2037 is an open-source game about light, electricity and radio, built in Unreal Engine 5.9. The code is Apache 2.0. The docs are in German, issues and pull requests in English are welcome. Story, names and characters are reserved. Right now you can run around a test track, and that is all.
+**In English:** Ultra 2037 is an open-source game about light, electricity and radio, built in Unreal Engine 5.9. The code is Apache 2.0. The docs are in German, issues and pull requests in English are welcome. Story, names and characters are reserved. Right now you can run around a test track, and that is all.
 
 ## Was hier nicht liegt
 - **Die Netze der Figuren.** Ohne sie steht ein Klotz in richtiger Größe da, und das Spiel läuft trotzdem. Testen und Packen brauchen dann den Schalter `--ohne-figuren`.
