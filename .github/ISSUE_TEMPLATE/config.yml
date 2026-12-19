@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Sicherheitslücke · Security issue
+    url: https://github.com/ThePyth0nKid/ultra-2037/security/advisories/new
+    about: Bitte nicht als offenes Issue, hier sehen es nur wir. · Please don't open a public issue, only we can see this.

@@ -1,3 +1,5 @@
+<p align="center"><img src="../bilder/stufen.de.webp" width="100%" alt="Sechs Stufen: Du rennst (läuft), Licht machen (als Nächstes), die übrigen vier sind offen."></p>
+
 # Stufen bis zur ersten Stunde
 
 Stand 19.12.2026. Jede Stufe endet so, dass man sie selbst spielen kann. Termine gibt es keine, bevor Stufe 2 fertig ist. Erst dann wissen wir, wie schnell wir sind.

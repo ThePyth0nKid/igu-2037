@@ -1,3 +1,5 @@
+<p align="center"><img src="../bilder/banner-tagebuch.de.webp" width="100%" alt="Bautagebuch: Auch was schiefging."></p>
+
 # Bautagebuch
 
 Neuestes oben. Hier steht auch, was nicht geklappt hat.
@@ -13,6 +15,9 @@ Alle Tests waren grün, und die Figur stand 2 cm über dem Boden. Der Test hatte
 Ein Agent bekam den Auftrag: Mach es kaputt. Er ersetzte die Figur durch einen Klotz und ließ vom Boden drei Meter übrig. Der Test meldete: alles in Ordnung. Er hatte seine Maße aus dem Boden abgeleitet, den er prüfen sollte. Seitdem bekommt jeder Fund eine eigene Sabotage. Am Abend hatten alle 25 Tests eine. (Falle 155)
 
 ### Der Hampelmann
+
+<p align="center"><img src="../bilder/vorher-nachher.webp" width="100%" alt="Links der Sprint vorher, alle Tests grün. Rechts nachher, die Arme sind neu gerechnet."></p>
+
 Die freie Sprint-Bewegung war eingebaut, vermessen und in allen Tests grün. Nelson schaute hin:
 
 > „Das sieht 'n bisschen Hampelmann-mäßig komisch aus.“

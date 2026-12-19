@@ -1,6 +1,10 @@
-# Ultra 2037
+<p align="center"><img src="bilder/banner-liesmich.de.webp" width="100%" alt="So läuft’s: bauen und starten. Rechts die Figur auf der Treppe der Teststrecke."></p>
 
-Das Spiel, gebaut mit Unreal Engine 5.9. Stand: Man rennt. Eine Figur geht, läuft, sprintet und springt über eine Teststrecke mit Slalom, Rampe, Treppe und Lücke.
+# Bauen und starten
+
+*[Read this in English](LIESMICH.en.md)*
+
+Das Spiel ist mit Unreal Engine 5.9 gebaut. Worum es darin geht, steht auf der [Startseite](README.md). Stand: Man rennt. Eine Figur geht, läuft, sprintet und springt über eine Teststrecke mit Slalom, Rampe, Treppe und Lücke.
 
 ## Steuerung
 | Was | Tastatur und Maus | Gamepad |
@@ -46,6 +50,8 @@ Immer nur einen Bau gleichzeitig laufen lassen. `paket` wartet nicht auf einen a
 **Noch nicht geprüft:** Bau und Start auf einem fremden Rechner, die Shipping-Fassung und ein echtes Gamepad in der Hand.
 
 ## Ohne Figuren
+Dateien von Epic brauchst du außer der Engine selbst keine. Wir dürfen sie nicht verteilen, darum liegt hier auch keine.
+
 Die Netze der Figuren und ihr Skelett liegen nicht in diesem Repo. Häng darum an jeden Befehl außer `bauen` den Schalter an:
 
 ```
@@ -62,4 +68,4 @@ Geprüft am 19.12.2026 mit einem frischen Klon auf unserem eigenen Rechner: baue
 Stehen, Gehen, Laufen, Sprint und Springen stammen aus der „Universal Animation Library“ von Quaternius, CC0, siehe `Quellen/Quaternius_UAL1/HERKUNFT.md`. Schrittlänge, Schrittfrequenz, Haltung, Arme und Hände rechnet das Spiel selbst, nach Messwerten echter Läufer.
 
 ## Lizenz
-Eigener Code: Apache 2.0, siehe `LICENSE`. Geschichte, Namen und Figuren bleiben vorbehalten. Unreal Engine gehört Epic Games und hat eine eigene Lizenz.
+Eigener Code: Apache 2.0, siehe `LICENSE`. Geschichte, Namen, Figuren und alles in `bilder/` bleiben vorbehalten. Unreal Engine gehört Epic Games und hat eine eigene Lizenz.

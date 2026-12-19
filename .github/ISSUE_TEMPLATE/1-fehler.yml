@@ -1,0 +1,33 @@
+name: Es hakt · Something is broken
+description: Bauen, Starten oder Laufen klappt nicht. · Building, starting or running fails.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du es ausprobiert hast. Deutsch oder Englisch, beides geht.
+        Thanks for trying it. German or English, both are fine.
+  - type: textarea
+    id: was
+    attributes:
+      label: Was hast du gemacht, und was ist passiert? · What did you do, and what happened?
+      placeholder: "python werkzeug/igu.py bauen, danach …"
+    validations:
+      required: true
+  - type: textarea
+    id: ausgabe
+    attributes:
+      label: Die letzten Zeilen der Ausgabe · The last lines of the output
+      description: Schau kurz drüber, ob dein Benutzername oder private Pfade darin stehen. · Check for your user name or private paths first.
+      render: text
+  - type: input
+    id: rechner
+    attributes:
+      label: Windows, Unreal, Visual Studio, Grafikkarte · Windows, Unreal, Visual Studio, graphics card
+      placeholder: "Windows 11, UE 5.9, VS 2022 (cl.exe 14.44.…), RTX 4070"
+  - type: checkboxes
+    id: figuren
+    attributes:
+      label: Schalter · Switch
+      options:
+        - label: Ich habe `--ohne-figuren` benutzt. · I used `--ohne-figuren`.
