@@ -1,0 +1,31 @@
+Name;Wert;Einheit;Was es macht
+GehenTempo;1,6;m/s;So schnell geht er
+LaufenTempo;4,5;m/s;So schnell läuft er, wenn du nur die Richtung drückst
+SprintTempo;7,0;m/s;So schnell rennt er mit Umschalt oder linkem Stick gedrückt
+Training;0;0 bis 100;Wie viel er trainiert hat. Mehr heißt: zeitweise schneller, und es hält länger
+SprintTempoTrainiert;10,0;m/s;So schnell ist er voll trainiert, solange die Puste reicht
+PusteUntrainiert;4;s;So lange hält der volle Sprint ohne Training
+PusteTrainiert;14;s;So lange hält er voll trainiert
+PusteErholen;6;s;So lange dauert es, bis er wieder ganz bei Puste ist
+Anfahren;11;m/s²;Höher heißt: schneller auf Tempo
+Bremsen;12;m/s²;Höher heißt: kürzer auslaufen nach dem Loslassen
+DrehenLaufen;600;Grad/s;So schnell dreht er sich beim Gehen und Laufen
+DrehenSprint;300;Grad/s;So schnell dreht er sich im Sprint
+Sprunghoehe;1,1;m;So hoch kommen die Füße
+Schwerkraft;1,8;mal Erde;Höher heißt: kürzer in der Luft, fühlt sich schwerer an
+Luftsteuerung;0,35;0 bis 1;Wie stark man im Sprung noch lenken kann
+Stufenhoehe;0,4;m;Höhere Kanten muss er springen
+Schrittlaenge;1,0;mal;Über 1 macht er längere und weniger Schritte, unter 1 kürzere und mehr
+Wippen;0,3;mal;Wie stark er beim Laufen auf und ab geht. 1 ist wie im Zeichentrick
+Vorlehnen;15;Grad;So weit lehnt sich der Oberkörper im Sprint nach vorn
+Kurvenlage;8;Grad;So weit legt er sich im Sprint in die Kurve
+BrustDrehen;24;Grad;So weit dreht sich die Brust im Sprint hin und her. 10 ist sehr ruhig, 60 ist wild
+KameraAbstand;3,4;m;Abstand der Kamera beim Laufen
+KameraAbstandSprint;3,2;m;Abstand der Kamera im Sprint
+KameraHoehe;0,45;m;Höhe der Kamera über der Körpermitte
+KameraSchulter;0,45;m;So weit schaut die Kamera rechts an ihm vorbei
+Sichtwinkel;80;Grad;Sichtwinkel beim Laufen
+SichtwinkelSprint;98;Grad;Weiter im Sprint, das fühlt sich schneller an
+KameraTraegheit;5;je Sekunde;Höher heißt: Kamera und Sichtwinkel folgen schneller
+MausTempo;1,0;mal;Empfindlichkeit der Maus
+StickTempo;190;Grad/s;So schnell dreht der rechte Stick die Kamera

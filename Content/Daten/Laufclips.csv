@@ -1,0 +1,5 @@
+Clip;Rolle;TempoMs;StandmitteL;StandmitteR;BallenL;BallenR;Rumpf;SeiteL;SeiteR
+IGU_Idle_Loop;Stehen;0;0;0;0;0;12,06;0;0
+IGU_Walk_Loop;Gehen;0,936;0,8131;0,3131;-8,48;-8,48;15,59;-10,32;10,32
+IGU_Jog_Fwd_Loop;Laufen;5,660;0,6104;0,1104;-5,96;-5,96;29,36;-10,17;10,17
+IGU_Sprint_Loop;Sprint;8,701;0,6414;0,1414;-6,39;-6,39;43,05;-10,16;10,16

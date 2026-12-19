@@ -1,0 +1,28 @@
+# Von Unreal erzeugt
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Paket/
+Build/Windows/FileOpenOrder/
+*.sln
+*.slnx
+.vs/
+.vsconfig
+# Figuren und Medien: liegen lokal, noch nicht freigegeben. Die Tabellen gehören ins Repo.
+Content/*
+!Content/Daten/
+!Content/Bewegung/
+*.mp4
+*.wav
+*.png
+*.glb
+*.fbx
+# Werkzeug-Reste und Geheimnisse
+__pycache__/
+*.pyc
+.env
+.env.*
+.mcp.json
+# Arbeitsregeln mit privaten Pfaden. Vor dem Veröffentlichen neutral fassen, dann hier streichen.
+.claude/
