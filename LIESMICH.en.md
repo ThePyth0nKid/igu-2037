@@ -4,7 +4,7 @@
 
 *[Auf Deutsch lesen](LIESMICH.md)*
 
-The game is built with Unreal Engine 5.9. What it is about is on the [front page](README.en.md). Right now you run: a figure walks, jogs, sprints and jumps across a test track with a slalom, a ramp, stairs and a gap.
+The game is built with Unreal Engine 5.9. What it is about is on the [front page](README.en.md). Right now you run: a figure walks, jogs, sprints and jumps across a test track with a slalom, a ramp, stairs and a gap. Next to it there is a dark washroom with an open fuse box. Plug the wire in right and the first lamp comes on.
 
 <h2><a id="controls"></a><img src="bilder/look/liesmich-1.en.webp" width="100%" alt="Controls"></h2><!-- ## Controls -->
 
@@ -16,6 +16,10 @@ The game is built with Unreal Engine 5.9. What it is about is on the [front page
 | Walk | hold left Ctrl | |
 | Jump | space bar | bottom button |
 | Back to start | R | left special button |
+| To the washroom | L | |
+| To the fuse box and back | E, back also with Escape | |
+| Pull a wire, at the box | hold left mouse button | |
+| Switch figure, only with the character meshes | F | |
 | Reload the table | T | |
 | Quit | Escape | |
 
@@ -62,15 +66,17 @@ python werkzeug/igu.py paket --ohne-figuren
 python werkzeug/igu.py clip --ohne-figuren
 ```
 
-A block of the right size stands in. It runs, sprints and jumps, but has no arms or legs. Eight of the 25 tests therefore only report "skipped" (`übersprungen`), because without a character there are no feet and hands to measure. The motion clips in `Content/Bewegung/` need the skeleton and stay unused.
+A block of the right size stands in. It runs, sprints and jumps, but has no arms or legs. Some of the 33 tests therefore only report "skipped" (`übersprungen`), because without a character there are no feet and hands to measure. The motion clips in `Content/Bewegung/` need the skeleton and stay unused.
 
-Tested on 19 December 2026 with a fresh clone on our own machine: building, testing, packaging and one lap in the finished game. `start` and `probe` have not been run that way yet.
+Tested on 19 December 2026 with a fresh clone on our own machine: building, testing, packaging and one lap in the finished game. `start` and `probe` have not been run that way yet. For the state of 20 December 2026 with the washroom, this check is still to come.
 
 You need no files from Epic apart from the engine itself. We are not allowed to share them, so there are none in here.
 
 <h2><a id="where-the-motion-comes-from"></a><img src="bilder/look/liesmich-4.en.webp" width="100%" alt="Where the motion comes from"></h2><!-- ## Where the motion comes from -->
 
-Standing, walking, running, sprinting and jumping come from the "Universal Animation Library" by Quaternius, CC0, see `Quellen/Quaternius_UAL1/HERKUNFT.md`. Stride length, stride rate, posture, arms and hands are calculated by the game itself, based on measurements of real runners.
+Standing, walking, running and sprinting are based on recordings of real people: Open Motion Project, ACCAD, The Ohio State University, licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). We transferred them to our skeleton, smoothed them and cut them into loops. Details are in `Quellen/ACCAD_OpenMotion/HERKUNFT.md`.
+
+Jumping comes from the "Universal Animation Library" by Quaternius, CC0, see `Quellen/Quaternius_UAL1/HERKUNFT.md`. Stride length, stride rate, foot placement and hands are calculated by the game itself, and in the sprint the arms and chest as well.
 
 <h2><a id="licence"></a><img src="bilder/look/liesmich-5.en.webp" width="100%" alt="Licence"></h2><!-- ## Licence -->
 

@@ -81,23 +81,23 @@ So soll der Hafen einmal aussehen. Die Szenen stammen aus unserem ersten Prototy
 
 <h2><a id="was-heute-wirklich-geht"></a><img src="bilder/look/readme-5.de.webp" width="100%" alt="Was heute wirklich geht"></h2><!-- ## Was heute wirklich geht -->
 
-<p align="center"><img src="bilder/heute.webp" width="100%" alt="Das Spiel heute, 19. Dezember 2026: Eine Figur in Unterhose rennt über eine graue Teststrecke, eine Rampe hinauf und eine Treppe hoch."></p>
+<p align="center"><img src="bilder/heute.webp" width="100%" alt="Das Spiel heute, 20. Dezember 2026: Eine Figur in Unterhose geht über eine graue Teststrecke, die Kamera fährt einmal um sie herum."></p>
 
-Man rennt. Eine Figur in Unterhose geht, läuft, sprintet und springt über eine graue Teststrecke. Rennen fühlt sich schon gut an, Gehen sieht noch komisch aus. Es gibt noch keinen Hafen, keine Lampe und keine Vera.
+Man rennt. Eine Figur in Unterhose geht, läuft, sprintet und springt über eine graue Teststrecke. Seit dem 20. Dezember stecken in Stehen, Gehen, Laufen und Sprint Aufnahmen echter Menschen. Gehen und Laufen sehen damit besser aus, am Sprint arbeiten wir noch. Daneben steht ein dunkler Waschraum mit der ersten Lampe: Wer den Draht richtig steckt, macht Licht. Einen Hafen und Vera gibt es noch nicht.
 
 **Selbst ausprobieren:** Einen Download gibt es noch nicht. Wer sich mit Unreal auskennt, kann es selbst bauen, hier ist die [Bauanleitung](LIESMICH.md). Dann rennt allerdings ein Klotz, denn die 3D-Modelle der Figuren liegen hier noch nicht.
 
 **Dranbleiben:** Clips vom Bau gibt es auf [TikTok](https://www.tiktok.com/@nelson.igoultra), [YouTube](https://www.youtube.com/@massenueberwachung) und [Instagram](https://www.instagram.com/nelson.ultra/). Und mit einem kostenlosen GitHub-Konto sagt dir diese Seite Bescheid, sobald es etwas zum Herunterladen gibt: oben *Watch*, dann *Custom*, Haken bei *Releases*, *Apply*.
 
-<p align="center"><img src="bilder/stufen.de.webp" width="100%" alt="Sechs Stufen bis zur ersten Stunde: Du rennst (in Arbeit), Licht machen (als Nächstes), Das Licht gegenüber, Der Kampf, Die ganze Stunde in Grau, Schön und laut (alle offen)."></p>
+<p align="center"><img src="bilder/stufen.de.webp" width="100%" alt="Sechs Stufen bis zur ersten Stunde: Du rennst (in Arbeit), Licht machen (begonnen), Das Licht gegenüber, Der Kampf, Die ganze Stunde in Grau, Schön und laut (alle offen)."></p>
 
-Stufe 0 ist die Teststrecke, die Geschichte beginnt mit Stufe 1. Die erste Stunde steht als Text, 18 Momente lang. Gebaut ist davon noch keiner. Was jede Stufe können muss, bevor wir sie fertig nennen, steht bei den [Stufen](prozess/STUFEN.md).
+Stufe 0 ist die Teststrecke, die Geschichte beginnt mit Stufe 1. Die erste Stunde steht als Text, 18 Momente lang. Gebaut ist davon bisher einer, grau: der Waschraum mit der ersten Lampe. Was jede Stufe können muss, bevor wir sie fertig nennen, steht bei den [Stufen](prozess/STUFEN.md).
 
 <h2><a id="wie-wir-bauen"></a><img src="bilder/look/readme-6.de.webp" width="100%" alt="Wie wir bauen"></h2><!-- ## Wie wir bauen -->
 
 <p align="center"><img src="bilder/ablauf.de.webp" width="100%" alt="Das letzte Wort hat ein Mensch. Drei KI-Rollen: Der Bau baut, der Prüfer prüft, Team Rot macht kaputt."></p>
 
-Gebaut wird mit KI-Agenten, und einer davon hat nur einen Auftrag: kaputtmachen. Am 19. Dezember haben wir 31 Fehler absichtlich eingebaut, um zu sehen, ob unsere Tests sie finden. Alle 31 sind aufgefallen.
+Gebaut wird mit KI-Agenten, und einer davon hat nur einen Auftrag: kaputtmachen. Am 19. Dezember haben wir 31 Fehler absichtlich eingebaut, um zu sehen, ob unsere Tests sie finden. Alle 31 sind aufgefallen. Am 20. waren es 38 Fehler bei 33 Tests, und wieder sind alle aufgefallen.
 
 Das letzte Wort hat trotzdem ein Mensch. Er heißt Nelson. Am selben Tag waren alle Tests fürs Sprinten grün, und er sah hin und sagte: „Das sieht 'n bisschen Hampelmann-mäßig komisch aus.“ Er hatte recht, die Arme schwangen nie nach vorn, und kein Test hatte danach gefragt.
 
@@ -123,4 +123,4 @@ Am meisten hilft gerade, wenn du es auf deinem Rechner baust und schreibst, wo e
 
 Die gezeichneten Bilder stammen aus unseren eigenen Einspielern und sind mit KI erzeugt. Sie zeigen die Welt, nicht das Spiel.
 
-Eigener Code: Apache 2.0, siehe [LICENSE](LICENSE). Bewegungen aus der Universal Animation Library von Quaternius: CC0. Geschichte, Namen, Figuren und alles in `bilder/` bleiben vorbehalten. Unreal Engine gehört Epic Games und hat eine eigene Lizenz.
+Eigener Code: Apache 2.0, siehe [LICENSE](LICENSE). Bewegungsaufnahmen für Stehen, Gehen, Laufen und Sprint: [Open Motion Project](https://accad.osu.edu/research/motion-lab/mocap-system-and-data), ACCAD, The Ohio State University, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), von uns verändert. Springen aus der Universal Animation Library von Quaternius: CC0. Geschichte, Namen, Figuren und alles in `bilder/` bleiben vorbehalten. Unreal Engine gehört Epic Games und hat eine eigene Lizenz.
