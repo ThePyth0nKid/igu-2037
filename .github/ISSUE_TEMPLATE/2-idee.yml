@@ -1,0 +1,25 @@
+name: Idee · Idea
+description: Etwas, das im Spiel stecken sollte. · Something that should be in the game.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idee
+    attributes:
+      label: Was tut der Spieler dabei mit seinen Händen? · What does the player do with their hands?
+      description: Ein Bild genügt. Lieber klein und genau als groß und ungefähr. · One picture is enough. Small and exact beats big and vague.
+    validations:
+      required: true
+  - type: textarea
+    id: stimmt
+    attributes:
+      label: Stimmt das auch in echt? · Does it hold up in real life?
+      description: Geht es um Strom, Funk oder Morsen, schreib die Zahlen oder eine Quelle dazu. · If it is about electricity, radio or Morse code, add the numbers or a source.
+  - type: checkboxes
+    id: regeln
+    attributes:
+      label: Kurz geprüft · Quick check
+      options:
+        - label: Niemand kämpft gegen Menschen, und Schusswaffen kommen nicht vor. · Nobody fights people, and there are no guns.
+          required: true
+        - label: Keine echten Menschen und keine Anleitung zum Beschädigen echter Kameras. · No real people, and no instructions for damaging real cameras.
+          required: true

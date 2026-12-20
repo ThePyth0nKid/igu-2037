@@ -1,4 +1,8 @@
+<p align="center"><img src="../bilder/ablauf.de.webp" width="100%" alt="Das letzte Wort hat ein Mensch. Drei KI-Rollen: Der Bau baut, der Prüfer prüft, Team Rot macht kaputt."></p>
+
 # Wie wir arbeiten
+
+*[Read this in English](LIESMICH.en.md)*
 
 Ein Mensch, Nelson, entscheidet. Gebaut wird mit KI-Agenten, jeder mit einer festen Aufgabe.
 
@@ -13,13 +17,17 @@ Ein Mensch, Nelson, entscheidet. Gebaut wird mit KI-Agenten, jeder mit einer fes
 
 Alle Rollen außer Nelson sind KI-Agenten, auch der Fremde. Wo echte Menschen testen, steht es dabei.
 
-## Vier Regeln
-1. **Fertig ist, was Testbericht und Clip zeigen.** Fehlt der Bericht, ist der Test durchgefallen.
-2. **Zu einem Test gehört eine Sabotage.** Wir bauen den Fehler absichtlich ein. Bleibt der Test grün, taugt er nichts. Stand 19.12.2026 haben alle 25 Tests mindestens eine.
-3. **Erst grau, dann schön.** Klötze in den richtigen Maßen mit echter Steuerung, bis jemand Fremdes es versteht.
-4. **Grün heißt nicht gut.** Ob sich etwas richtig anfühlt, entscheidet ein Mensch. Warum, steht im [Tagebuch](TAGEBUCH.md).
+<h2><a id="vier-regeln"></a><img src="../bilder/look/prozess-liesmich-gruen.de.webp" width="100%" alt="Vier Regeln: 1. Fertig ist, was Testbericht und Clip zeigen. 2. Zu einem Test gehört eine Sabotage. 3. Erst grau, dann schön. 4. Grün heißt nicht gut."></h2><!-- ## Vier Regeln -->
 
-## Tore
+1. Fehlt der Bericht, ist der Test durchgefallen.
+2. Wir bauen den Fehler absichtlich ein. Bleibt der Test grün, taugt er nichts. Stand 19.12.2026 haben alle 25 Tests mindestens eine.
+3. Klötze in den richtigen Maßen mit echter Steuerung, bis jemand Fremdes es versteht.
+4. Ob sich etwas richtig anfühlt, entscheidet ein Mensch. Warum, steht im [Tagebuch](TAGEBUCH.md).
+
+<p align="center"><img src="../bilder/zahlen.de.webp" width="100%" alt="25 Tests, 31 absichtlich eingebaute Fehler, 31 davon gefunden, 27 aufgeschriebene Fallen. Stand 19. Dezember 2026."></p>
+
+<h2><a id="tore"></a><img src="../bilder/look/prozess-liesmich-1.de.webp" width="100%" alt="Tore"></h2><!-- ## Tore -->
+
 | Tor | Nelson bekommt | und entscheidet |
 |---|---|---|
 | Geschichte | den Text | so bauen wir sie grau |
