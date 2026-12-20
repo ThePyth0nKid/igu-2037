@@ -20,11 +20,11 @@ Alle Rollen außer Nelson sind KI-Agenten, auch der Fremde. Wo echte Menschen te
 <h2><a id="vier-regeln"></a><img src="../bilder/look/prozess-liesmich-gruen.de.webp" width="100%" alt="Vier Regeln: 1. Fertig ist, was Testbericht und Clip zeigen. 2. Zu einem Test gehört eine Sabotage. 3. Erst grau, dann schön. 4. Grün heißt nicht gut."></h2><!-- ## Vier Regeln -->
 
 1. Fehlt der Bericht, ist der Test durchgefallen.
-2. Wir bauen den Fehler absichtlich ein. Bleibt der Test grün, taugt er nichts. Stand 19.12.2026 haben alle 25 Tests mindestens eine.
+2. Wir bauen den Fehler absichtlich ein. Bleibt der Test grün, taugt er nichts. Stand 20.12.2026 gibt es 33 Tests und 38 Sabotagen, und jede fällt in genau ihrem Test auf.
 3. Klötze in den richtigen Maßen mit echter Steuerung, bis jemand Fremdes es versteht.
 4. Ob sich etwas richtig anfühlt, entscheidet ein Mensch. Warum, steht im [Tagebuch](TAGEBUCH.md).
 
-<p align="center"><img src="../bilder/zahlen.de.webp" width="100%" alt="25 Tests, 31 absichtlich eingebaute Fehler, 31 davon gefunden, 27 aufgeschriebene Fallen. Stand 19. Dezember 2026."></p>
+<p align="center"><img src="../bilder/zahlen.de.webp" width="100%" alt="33 Tests, 38 absichtlich eingebaute Fehler, 38 davon gefunden, 27 aufgeschriebene Fallen. Stand 20. Dezember 2026."></p>
 
 <h2><a id="tore"></a><img src="../bilder/look/prozess-liesmich-1.de.webp" width="100%" alt="Tore"></h2><!-- ## Tore -->
 

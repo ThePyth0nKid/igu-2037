@@ -81,23 +81,23 @@ This is how the harbour should look one day. These shots are from our first prot
 
 <h2><a id="what-actually-works-today"></a><img src="bilder/look/readme-5.en.webp" width="100%" alt="What actually works today"></h2><!-- ## What actually works today -->
 
-<p align="center"><img src="bilder/heute.webp" width="100%" alt="The game today, 19 December 2026: a figure in its underwear runs across a grey test track, up a ramp and up a flight of stairs."></p>
+<p align="center"><img src="bilder/heute.webp" width="100%" alt="The game today, 20 December 2026: a figure in its underwear walks across a grey test track while the camera circles around it."></p>
 
-You run. A figure in its underwear walks, jogs, sprints and jumps across a grey test track. Running already feels good, walking still looks odd. There is no harbour yet, no lamp and no Vera.
+You run. A figure in its underwear walks, jogs, sprints and jumps across a grey test track. Since 20 December, standing, walking, running and sprinting are based on recordings of real people. Walking and running look better for it, the sprint still needs work. Next to the track there is a dark washroom with the first lamp: plug the wire in right and you have light. There is no harbour yet and no Vera.
 
 **Try it yourself:** There is no download yet. If you know your way around Unreal, you can build it yourself, here are the [build instructions](LIESMICH.en.md). You will see a block running, though, because the 3D models of the characters are not in here yet.
 
 **Stay tuned:** There are clips from the making of on [TikTok](https://www.tiktok.com/@nelson.igoultra), [YouTube](https://www.youtube.com/@massenueberwachung) and [Instagram](https://www.instagram.com/nelson.ultra/), in German. And with a free GitHub account, this page will ping you as soon as there is something to download: *Watch* at the top, then *Custom*, tick *Releases*, *Apply*.
 
-<p align="center"><img src="bilder/stufen.en.webp" width="100%" alt="Six stages on the way to the first hour: You run (in progress), Make light (next), The light on the other side, The fight, The whole hour in grey, Beautiful and loud (all open)."></p>
+<p align="center"><img src="bilder/stufen.en.webp" width="100%" alt="Six stages on the way to the first hour: You run (in progress), Make light (started), The light on the other side, The fight, The whole hour in grey, Beautiful and loud (all open)."></p>
 
-Stage 0 is the test track, the story starts with stage 1. The first hour exists as text, 18 moments long. None of them has been built. What each stage has to do before we call it done is in our [list of stages](prozess/STUFEN.en.md).
+Stage 0 is the test track, the story starts with stage 1. The first hour exists as text, 18 moments long. One of them has been built so far, in grey: the washroom with the first lamp. What each stage has to do before we call it done is in our [list of stages](prozess/STUFEN.en.md).
 
 <h2><a id="how-we-build-it"></a><img src="bilder/look/readme-6.en.webp" width="100%" alt="How we build it"></h2><!-- ## How we build it -->
 
 <p align="center"><img src="bilder/ablauf.en.webp" width="100%" alt="A human has the last word. Three AI roles: one builds, one checks, the red team breaks things."></p>
 
-We build with AI agents, and one of them has a single job: break it. On 19 December we planted 31 bugs on purpose to see if our tests would catch them. They caught all 31.
+We build with AI agents, and one of them has a single job: break it. On 19 December we planted 31 bugs on purpose to see if our tests would catch them. They caught all 31. On 20 December it was 38 bugs across 33 tests, and again they caught every one.
 
 A human still has the last word. His name is Nelson. On that same day every test for sprinting was green, and he took one look and said it was a bit weird, like a puppet on a string. He was right: the arms never swung forward, and no test had asked about them.
 
@@ -125,4 +125,4 @@ Issues and pull requests in English are welcome.
 
 The drawn pictures come from our own clips and were made with AI. They show the world, not the game.
 
-Our own code: Apache 2.0, see [LICENSE](LICENSE). Animations from the Universal Animation Library by Quaternius: CC0. Story, names, characters and everything in `bilder/`: all rights reserved. Unreal Engine belongs to Epic Games and has its own licence.
+Our own code: Apache 2.0, see [LICENSE](LICENSE). Motion capture for standing, walking, running and sprinting: [Open Motion Project](https://accad.osu.edu/research/motion-lab/mocap-system-and-data), ACCAD, The Ohio State University, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), modified by us. Jumping from the Universal Animation Library by Quaternius: CC0. Story, names, characters and everything in `bilder/`: all rights reserved. Unreal Engine belongs to Epic Games and has its own licence.

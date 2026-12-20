@@ -4,7 +4,7 @@
 
 *[Read this in English](LIESMICH.en.md)*
 
-Das Spiel ist mit Unreal Engine 5.9 gebaut. Worum es darin geht, steht auf der [Startseite](README.md). Stand: Man rennt. Eine Figur geht, läuft, sprintet und springt über eine Teststrecke mit Slalom, Rampe, Treppe und Lücke.
+Das Spiel ist mit Unreal Engine 5.9 gebaut. Worum es darin geht, steht auf der [Startseite](README.md). Stand: Man rennt. Eine Figur geht, läuft, sprintet und springt über eine Teststrecke mit Slalom, Rampe, Treppe und Lücke. Daneben steht ein dunkler Waschraum mit einem offenen Schaltkasten. Wer den Draht richtig steckt, macht die erste Lampe an.
 
 <h2><a id="steuerung"></a><img src="bilder/look/liesmich-1.de.webp" width="100%" alt="Steuerung"></h2><!-- ## Steuerung -->
 
@@ -16,6 +16,10 @@ Das Spiel ist mit Unreal Engine 5.9 gebaut. Worum es darin geht, steht auf der [
 | Gehen | Strg links halten | |
 | Springen | Leertaste | untere Taste |
 | Zurück zum Start | R | linke Sondertaste |
+| Zum Waschraum | L | |
+| An den Schaltkasten und wieder weg | E, weg auch mit Escape | |
+| Draht ziehen, am Kasten | linke Maustaste halten | |
+| Figur wechseln, nur mit den Netzen der Figuren | F | |
 | Tabelle neu laden | T | |
 | Beenden | Escape | |
 
@@ -64,13 +68,15 @@ python werkzeug/igu.py paket --ohne-figuren
 python werkzeug/igu.py clip --ohne-figuren
 ```
 
-Dann steht ein Klotz in richtiger Größe da. Er läuft, sprintet und springt, hat aber keine Arme und Beine. Acht der 25 Tests melden deshalb nur „übersprungen“, denn ohne Figur gibt es keine Füße und Hände zu messen. Die Bewegungsclips in `Content/Bewegung/` brauchen das Skelett und bleiben so ungenutzt.
+Dann steht ein Klotz in richtiger Größe da. Er läuft, sprintet und springt, hat aber keine Arme und Beine. Ein Teil der 33 Tests meldet deshalb nur „übersprungen“, denn ohne Figur gibt es keine Füße und Hände zu messen. Die Bewegungsclips in `Content/Bewegung/` brauchen das Skelett und bleiben so ungenutzt.
 
-Geprüft am 19.12.2026 mit einem frischen Klon auf unserem eigenen Rechner: bauen, testen, packen und eine Runde im fertigen Spiel. `start` und `probe` sind so noch nicht gelaufen.
+Geprüft am 19.12.2026 mit einem frischen Klon auf unserem eigenen Rechner: bauen, testen, packen und eine Runde im fertigen Spiel. `start` und `probe` sind so noch nicht gelaufen. Für den Stand vom 20.12.2026 mit Waschraum steht dieser Nachweis noch aus.
 
 <h2><a id="woher-die-bewegungen-kommen"></a><img src="bilder/look/liesmich-4.de.webp" width="100%" alt="Woher die Bewegungen kommen"></h2><!-- ## Woher die Bewegungen kommen -->
 
-Stehen, Gehen, Laufen, Sprint und Springen stammen aus der „Universal Animation Library“ von Quaternius, CC0, siehe `Quellen/Quaternius_UAL1/HERKUNFT.md`. Schrittlänge, Schrittfrequenz, Haltung, Arme und Hände rechnet das Spiel selbst, nach Messwerten echter Läufer.
+Stehen, Gehen, Laufen und Sprint beruhen auf Aufnahmen echter Menschen: Open Motion Project, ACCAD, The Ohio State University, Lizenz [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Wir haben sie auf unser Skelett übertragen, geglättet und zur Schleife geschnitten. Einzelheiten stehen in `Quellen/ACCAD_OpenMotion/HERKUNFT.md`.
+
+Springen stammt aus der „Universal Animation Library“ von Quaternius, CC0, siehe `Quellen/Quaternius_UAL1/HERKUNFT.md`. Schrittlänge, Schrittfrequenz, Fußaufsatz und Hände rechnet das Spiel selbst, im Sprint auch Arme und Brust.
 
 <h2><a id="lizenz"></a><img src="bilder/look/liesmich-5.de.webp" width="100%" alt="Lizenz"></h2><!-- ## Lizenz -->
 

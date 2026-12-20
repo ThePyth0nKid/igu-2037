@@ -1,15 +1,15 @@
-<p align="center"><img src="../bilder/stufen.de.webp" width="100%" alt="Sechs Stufen: Du rennst (in Arbeit), Licht machen (als Nächstes), die übrigen vier sind offen."></p>
+<p align="center"><img src="../bilder/stufen.de.webp" width="100%" alt="Sechs Stufen: Du rennst (in Arbeit), Licht machen (begonnen), die übrigen vier sind offen."></p>
 
 # Stufen bis zur ersten Stunde
 
 *[Read this in English](STUFEN.en.md)*
 
-Stand 19.12.2026. Jede Stufe endet so, dass man sie selbst spielen kann. Termine gibt es keine, bevor Stufe 2 fertig ist. Erst dann wissen wir, wie schnell wir sind.
+Stand 20.12.2026. Jede Stufe endet so, dass man sie selbst spielen kann. Termine gibt es keine, bevor Stufe 2 fertig ist. Erst dann wissen wir, wie schnell wir sind.
 
 | Nr. | Stufe | Inhalt | Fertig heißt |
 |---|---|---|---|
 | 0 | **Du rennst** (in Arbeit) | Laufen, Sprinten, Kamera, Testlauf, fertiges Paket | Man rennt fünf Minuten und will nicht aufhören |
-| 1 | **Licht machen** | ein erster Stromkreis, eine Taschenlampe mit echten Drähten | Ein Mensch, der das Spiel nicht kennt, baut die Lampe ohne Hilfe |
+| 1 | **Licht machen** (begonnen) | ein erster Stromkreis, eine Taschenlampe mit echten Drähten | Ein Mensch, der das Spiel nicht kennt, baut die Lampe ohne Hilfe |
 | 2 | **Das Licht gegenüber** | Morsen mit Licht, ein Kamera-Auge | Sechs fremde Menschen morsen ihr erstes Wort ohne Hilfe |
 | 3 | **Der Kampf** | Schlagen, Ausweichen, Zerlegen, Verlieren | Man verliert und will sofort noch mal |
 | 4 | **Die ganze Stunde in Grau** | alles zusammen, mit Klötzen | Sechs fremde Menschen spielen von Anfang bis Ende |
@@ -28,7 +28,7 @@ Stand 19.12.2026. Jede Stufe endet so, dass man sie selbst spielen kann. Termine
 | Teil | Zustand |
 |---|---|
 | Laufen, Kamera, Tests, Paket | gebaut |
-| Strom, der wirklich rechnet | Vorlage in JavaScript mit 31 Prüfungen, muss nach C++ |
+| Strom, der wirklich rechnet | erster Kreis in C++ im Waschraum: Batterie, Lämpchen, Drähte. Die Vorlage in JavaScript mit 31 Prüfungen muss noch ganz nach C++ |
 | Draht greifen, verdrillen, daran ziehen | fehlt |
 | Sätze, Untertitel, Hilfe nach 20, 40 und 60 Sekunden | fehlt |
 | Speichern, Menü, Einstellungen | fehlt |
