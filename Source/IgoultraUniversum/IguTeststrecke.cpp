@@ -1,4 +1,4 @@
-// IGU 2037. Eigener Code, Apache-2.0, siehe LICENSE.
+// Ultra 2037. Eigener Code, Apache-2.0, siehe LICENSE.
 #include "IguTeststrecke.h"
 
 #include "Components/SceneComponent.h"

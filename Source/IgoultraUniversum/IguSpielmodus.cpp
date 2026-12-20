@@ -1,15 +1,18 @@
-// IGU 2037. Eigener Code, Apache-2.0, siehe LICENSE.
+// Ultra 2037. Eigener Code, Apache-2.0, siehe LICENSE.
 #include "IguSpielmodus.h"
 
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
+#include "IguAnzeige.h"
 #include "IguKoerper.h"
 #include "IguPlatz.h"
 #include "IguTeststrecke.h"
+#include "IguWaschraum.h"
 
 AIguSpielmodus::AIguSpielmodus()
 {
 	DefaultPawnClass = AIguKoerper::StaticClass();
+	HUDClass = AIguAnzeige::StaticClass();
 }
 
 void AIguSpielmodus::InitGame(const FString& Karte, const FString& Optionen, FString& Fehler)
@@ -20,6 +23,7 @@ void AIguSpielmodus::InitGame(const FString& Karte, const FString& Optionen, FSt
 	{
 		Platz = GetWorld()->SpawnActor<AIguPlatz>();
 		GetWorld()->SpawnActor<AIguTeststrecke>();
+		GetWorld()->SpawnActor<AIguWaschraum>();
 	}
 }
 

@@ -1,4 +1,4 @@
-// IGU 2037. Eigener Code, Apache-2.0, siehe LICENSE.
+// Ultra 2037. Eigener Code, Apache-2.0, siehe LICENSE.
 using UnrealBuildTool;
 
 public class IgoultraUniversumEditorTarget : TargetRules

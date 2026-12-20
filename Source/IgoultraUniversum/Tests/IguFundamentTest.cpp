@@ -1,4 +1,4 @@
-// IGU 2037. Eigener Code, Apache-2.0, siehe LICENSE.
+// Ultra 2037. Eigener Code, Apache-2.0, siehe LICENSE.
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"

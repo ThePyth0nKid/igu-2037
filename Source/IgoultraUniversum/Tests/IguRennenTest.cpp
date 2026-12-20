@@ -1,5 +1,8 @@
-// IGU 2037. Eigener Code, Apache-2.0, siehe LICENSE.
+// Ultra 2037. Eigener Code, Apache-2.0, siehe LICENSE.
+#include "Animation/AnimInstance.h"
+#include "AnimationRuntime.h"
 #include "Engine/GameViewportClient.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -32,6 +35,20 @@ namespace IguRennen
 	constexpr double Takt = 1.0 / 61.0;
 
 	/** Ohne das Netz der Figur gibt es keine Füße zu messen. Dann sagt der Test das und hört auf. */
+	/** Höhe des Ballengelenks, wenn die Sohle am Boden liegt, in cm. Kommt aus der Ruhehaltung des Netzes, dort liegt die Sohle auf null: 3,0 beim Grundkörper. */
+	double BallenRuhe(const AIguKoerper& Koerper)
+	{
+		const USkeletalMesh* Netz = Koerper.GetMesh()->GetSkeletalMeshAsset();
+		const FReferenceSkeleton& Knochen = Netz->GetRefSkeleton();
+		return FAnimationRuntime::GetComponentSpaceTransformRefPose(Knochen, Knochen.FindBoneIndex(TEXT("zehenL"))).GetLocation().Z;
+	}
+
+	/** Beckenhöhe gegenüber dem Grundkörper, an dem die Grenzen stehen (94,9 cm). */
+	double Groesse(const AIguKoerper& Koerper)
+	{
+		return FAnimationRuntime::GetComponentSpaceTransformRefPose(Koerper.GetMesh()->GetSkeletalMeshAsset()->GetRefSkeleton(), 0).GetLocation().Z / 94.9;
+	}
+
 	bool OhneFiguren(FAutomationTestBase* Test)
 	{
 		const bool bOhne = FParse::Param(FCommandLine::Get(), TEXT("IguOhneFiguren"));
@@ -204,8 +221,8 @@ namespace IguRennen
 			return Schlimmster;
 		}
 
-		/** Tiefster Punkt des Ballengelenks über dem Boden, schlechtere Seite, in cm. Bei aufliegender Sohle sind es 1,8. */
-		double TiefsterBallen() const
+		/** Tiefster Punkt des Ballengelenks über dem Boden, schlechtere Seite, in cm. Soll ist die Höhe bei aufliegender Sohle. */
+		double TiefsterBallen(double Soll) const
 		{
 			double Tief[2] = {1e9, 1e9};
 			for (const FBild& Bild : Bilder)
@@ -213,7 +230,7 @@ namespace IguRennen
 				Tief[0] = FMath::Min(Tief[0], Bild.Ballen[0].Z);
 				Tief[1] = FMath::Min(Tief[1], Bild.Ballen[1].Z);
 			}
-			return FMath::Abs(Tief[0] - 1.8) > FMath::Abs(Tief[1] - 1.8) ? Tief[0] : Tief[1];
+			return FMath::Abs(Tief[0] - Soll) > FMath::Abs(Tief[1] - Soll) ? Tief[0] : Tief[1];
 		}
 
 		/** Schritte je Minute, aus den tiefsten Stellen beider Füße gezählt. */
@@ -356,9 +373,10 @@ bool FIguGang::RunTest(const FString&)
 		return true;
 	}
 	// Schritte je Minute und Wippen des Beckens, wie sie beim Menschen gemessen sind. Nicht aus dem Spiel abgeleitet.
+	// Gehen: 102 bis 116 Schritte, so ruhig soll er gehen. Darum 109 und 7 Prozent.
 	struct FFall { const TCHAR* Name; bool bGehen; bool bSprint; double Schritte; double WippenMin; double WippenMax; double HaltungMin; double HaltungMax; bool bWackelt = false; };
 	const double Bildzeit = FApp::GetFixedDeltaTime();
-	for (const FFall& Fall : {FFall{TEXT("Gehen"), true, false, 124.0, 2.0, 7.0, 0.0, 8.0}, FFall{TEXT("Laufen"), false, false, 175.0, 4.0, 12.0, 5.0, 16.0}, FFall{TEXT("Sprint"), false, true, 209.0, 3.0, 10.0, 10.0, 24.0}, FFall{TEXT("Laufen wackelig"), false, false, 175.0, 4.0, 12.0, 5.0, 16.0, true}, FFall{TEXT("Sprint wackelig"), false, true, 209.0, 3.0, 10.0, 10.0, 24.0, true}})
+	for (const FFall& Fall : {FFall{TEXT("Gehen"), true, false, 109.0, 2.0, 5.5, 0.0, 8.0}, FFall{TEXT("Laufen"), false, false, 175.0, 4.0, 12.0, 5.0, 16.0}, FFall{TEXT("Sprint"), false, true, 209.0, 3.0, 10.0, 10.0, 24.0}, FFall{TEXT("Laufen wackelig"), false, false, 175.0, 4.0, 12.0, 5.0, 16.0, true}, FFall{TEXT("Sprint wackelig"), false, true, 209.0, 3.0, 10.0, 10.0, 24.0, true}})
 	{
 		const TSharedRef<IguRennen::FGangmessung> Messung = MakeShared<IguRennen::FGangmessung>();
 		ADD_LATENT_AUTOMATION_COMMAND(IguRennen::FFahrt(this, FVector(0, 0, 0), 0.0, 12.0, [this, Fall, Messung, Bildzeit](const IguRennen::FLage& Lage)
@@ -404,15 +422,15 @@ bool FIguGang::RunTest(const FString&)
 			// Läufer strecken das Knie beim Abdruck bis auf 15 bis 30 Grad. Bleibt es stärker gebeugt, sieht es aus wie Rennen im Sitzen.
 			TestTrue(FString::Printf(TEXT("%s: Knie streckt sich beim Abdruck bis auf %.0f Grad, erlaubt 5 bis 32"), Fall.Name, Messung->KnieAbdruck()), FMath::IsWithinInclusive(Messung->KnieAbdruck(), 5.0, 32.0));
 			TestTrue(FString::Printf(TEXT("%s: Rumpf %.1f Grad nach vorn, erlaubt %.0f bis %.0f"), Fall.Name, Messung->Haltung(), Fall.HaltungMin, Fall.HaltungMax), FMath::IsWithinInclusive(Messung->Haltung(), Fall.HaltungMin, Fall.HaltungMax));
-			TestEqual(FString::Printf(TEXT("%s: Ballen am Boden, Höhe des Gelenks in cm"), Fall.Name), Messung->TiefsterBallen(), 1.8, 0.8);
+			TestEqual(FString::Printf(TEXT("%s: Ballen am Boden, Höhe des Gelenks in cm"), Fall.Name), Messung->TiefsterBallen(IguRennen::BallenRuhe(*Lage.Koerper)), IguRennen::BallenRuhe(*Lage.Koerper), 0.5);
 			if (Fall.bGehen)
 			{
 				TestTrue(FString::Printf(TEXT("%s: Ein Fuß steht immer, der ruhigere hat höchstens 20 %% des Tempos (%.0f)"), Fall.Name, Messung->KeinerSteht() * 100.0), Messung->KeinerSteht() <= 0.2);
 			}
 			TestTrue(FString::Printf(TEXT("%s: genug Standphasen gefunden (%d)"), Fall.Name, Rutschen.Num()), Rutschen.Num() >= 8);
 			TestTrue(FString::Printf(TEXT("%s: Fuß rutscht höchstens 2 cm je Schritt (schlimmster %.2f)"), Fall.Name, Schlimmster), Schlimmster <= 2.0);
-			TestEqual(FString::Printf(TEXT("%s: Schritte je Minute"), Fall.Name), Schritte, Fall.Schritte, Fall.Schritte * 0.06);
-			TestTrue(FString::Printf(TEXT("%s: Becken wippt %.1f cm, erlaubt %.0f bis %.0f"), Fall.Name, Wippen, Fall.WippenMin, Fall.WippenMax), FMath::IsWithinInclusive(Wippen, Fall.WippenMin, Fall.WippenMax));
+			TestEqual(FString::Printf(TEXT("%s: Schritte je Minute"), Fall.Name), Schritte, Fall.Schritte / FMath::Pow(IguRennen::Groesse(*Lage.Koerper), 0.6), Fall.Schritte * (Fall.bGehen ? 0.07 : 0.06));
+			TestTrue(FString::Printf(TEXT("%s: Becken wippt %.1f cm, erlaubt %.0f bis %.0f"), Fall.Name, Wippen, Fall.WippenMin, Fall.WippenMax), FMath::IsWithinInclusive(Wippen, Fall.WippenMin * IguRennen::Groesse(*Lage.Koerper), Fall.WippenMax));
 			return true;
 		}));
 	}
@@ -455,6 +473,100 @@ bool FIguZwischenTempi::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FIguGangForm, "IGU.Rennen.GangForm", IguRennen::Art)
+bool FIguGangForm::RunTest(const FString&)
+{
+	if (IguRennen::OhneFiguren(this))
+	{
+		return true;
+	}
+	// Die Grenzen für die Standzeit sind so festgelegt und wandern nicht mit dem Spiel: Das Labor misst mit Druckplatten 62 % beim Gehen, 34 % bei 4,5 und 28 % bei 7 m/s.
+	// Unser Maß sieht nur Ferse und Ballen, nicht die Zehenspitze. Die Menschen der Aufnahmen kommen damit auf 51 % (1,5 m/s), 23 % (3,5 m/s) und 25 % (4,6 m/s), umgerechnet auf unser Tempo 20 und 18 %.
+	// Verlangt wird beim Gehen die Mitte zwischen Aufnahme und Labor, beim Laufen und Sprint etwas mehr als die Aufnahme, nach oben das Labor plus ein paar Punkte.
+	// Nelson, 19.12.: „Von der Seite muss das richtig gut aussehen.“ Zwei Dinge machen das aus: wie lange der Fuß steht und wie das Knie beugt.
+	// Gehen nach Perry und Burnfield, Gait Analysis: 62 % am Boden, zweimal stehen beide Füße, Knie in der Luft um 60 Grad, im Stand fast gestreckt.
+	struct FBild { double Tempo; FVector Ballen[2]; FVector Ferse[2]; double Knie[2]; double Zeit; };
+	struct FFall { const TCHAR* Name; bool bGehen; bool bSprint; double StandMin; double StandMax; double KnieMin; double KnieMax; double BeideMin; double Gestreckt; };
+	for (const FFall& Fall : {FFall{TEXT("Gehen"), true, false, 56.0, 66.0, 54.0, 70.0, 8.0, 15.0}, FFall{TEXT("Laufen"), false, false, 22.0, 36.0, 80.0, 112.0, 0.0, 40.0}, FFall{TEXT("Sprint"), false, true, 20.0, 34.0, 105.0, 132.0, 0.0, 40.0}})
+	{
+		const TSharedRef<TArray<FBild>> Bilder = MakeShared<TArray<FBild>>();
+		ADD_LATENT_AUTOMATION_COMMAND(IguRennen::FFahrt(this, FVector(0, 0, 0), 0.0, 12.0, [this, Fall, Bilder](const IguRennen::FLage& Lage)
+		{
+			Lage.Koerper->GetController()->SetControlRotation(FRotator(-10.0, 0.0, 0.0));
+			Lage.Koerper->DrueckeLaufen(FVector2D(0.0, 1.0));
+			Lage.Koerper->DrueckeGehen(Fall.bGehen);
+			Lage.Koerper->DrueckeSprint(Fall.bSprint);
+			if (Lage.Zeit < 2.5)
+			{
+				return false;
+			}
+			const USkeletalMeshComponent* Netz = Lage.Koerper->GetMesh();
+			FBild& Bild = Bilder->AddDefaulted_GetRef();
+			Bild.Tempo = Lage.Tempo * 100.0;
+			Bild.Zeit = Lage.Zeit;
+			const TCHAR* Seiten[2] = {TEXT("L"), TEXT("R")};
+			for (int32 I = 0; I < 2; ++I)
+			{
+				const auto Ort = [Netz, &Seiten, I](const TCHAR* Name) { return Netz->GetSocketLocation(*(FString(Name) + Seiten[I])); };
+				const FVector Gelenk = Ort(TEXT("unterschenkel"));
+				Bild.Ballen[I] = Ort(TEXT("zehen"));
+				const FVector Knoechel = Ort(TEXT("fuss"));
+				// Die Ferse ist kein Knochen. Der Fuß ist starr: Wie weit er gekippt ist, sagt die Linie vom Knöchel zum Ballen, in Ruhe 14,3 cm vor und 7,1 cm tiefer.
+				const FVector Vorn = Lage.Koerper->GetActorForwardVector();
+				const FVector Linie = Bild.Ballen[I] - Knoechel;
+				const double Kipp = FMath::Atan2(Linie.Z, Linie | Vorn) - FMath::Atan2(-7.1, 14.3);
+				Bild.Ferse[I] = Knoechel + Vorn * (-5.0 * FMath::Cos(Kipp) + 8.9 * FMath::Sin(Kipp)) + FVector(0.0, 0.0, -5.0 * FMath::Sin(Kipp) - 8.9 * FMath::Cos(Kipp));
+				Bild.Knie[I] = FMath::RadiansToDegrees(FMath::Acos((Gelenk - Ort(TEXT("oberschenkel"))).GetSafeNormal() | (Knoechel - Gelenk).GetSafeNormal()));
+			}
+			if (Lage.Zeit < 7.5)
+			{
+				return false;
+			}
+			// Am Boden ist der Fuß, solange Ferse oder Ballen tief ist und gegenüber dem Boden fast stillsteht.
+			double TiefBallen[2] = {1e9, 1e9};
+			double TiefFerse[2] = {1e9, 1e9};
+			for (const FBild& Eins : *Bilder)
+			{
+				for (int32 I = 0; I < 2; ++I)
+				{
+					TiefBallen[I] = FMath::Min(TiefBallen[I], Eins.Ballen[I].Z);
+					TiefFerse[I] = FMath::Min(TiefFerse[I], Eins.Ferse[I].Z);
+				}
+			}
+			int32 Stand[2] = {};
+			int32 Beide = 0;
+			double Knie[2] = {};
+			double Gestreckt[2] = {180.0, 180.0};
+			for (int32 Nr = 1; Nr < Bilder->Num(); ++Nr)
+			{
+				const FBild& Jetzt = (*Bilder)[Nr];
+				const FBild& Vorher = (*Bilder)[Nr - 1];
+				bool bSteht[2];
+				for (int32 I = 0; I < 2; ++I)
+				{
+					const double Ruhig = 0.3 * Jetzt.Tempo * (Jetzt.Zeit - Vorher.Zeit);
+					bSteht[I] = (FVector::Dist2D(Jetzt.Ballen[I], Vorher.Ballen[I]) < Ruhig && Jetzt.Ballen[I].Z < TiefBallen[I] + 3.0) || (FVector::Dist2D(Jetzt.Ferse[I], Vorher.Ferse[I]) < Ruhig && Jetzt.Ferse[I].Z < TiefFerse[I] + 2.5);
+					Stand[I] += bSteht[I];
+					Knie[I] = FMath::Max(Knie[I], Jetzt.Knie[I]);
+					Gestreckt[I] = bSteht[I] ? FMath::Min(Gestreckt[I], Jetzt.Knie[I]) : Gestreckt[I];
+				}
+				Beide += bSteht[0] && bSteht[1];
+			}
+			const double Zahl = 0.01 * (Bilder->Num() - 1);
+			AddInfo(FString::Printf(TEXT("IGU-GANGFORM %s: am Boden L %.0f und R %.0f %%, beide zugleich %.0f %%, Knie in der Luft L %.0f und R %.0f Grad, im Stand gestreckt bis L %.0f und R %.0f"), Fall.Name, Stand[0] / Zahl, Stand[1] / Zahl, Beide / Zahl, Knie[0], Knie[1], Gestreckt[0], Gestreckt[1]));
+			for (int32 I = 0; I < 2; ++I)
+			{
+				TestTrue(FString::Printf(TEXT("%s: Fuß %d ist %.0f %% am Boden, %.0f bis %.0f"), Fall.Name, I, Stand[I] / Zahl, Fall.StandMin, Fall.StandMax), FMath::IsWithinInclusive(Stand[I] / Zahl, Fall.StandMin, Fall.StandMax));
+				TestTrue(FString::Printf(TEXT("%s: Knie %d beugt in der Luft %.0f Grad, %.0f bis %.0f"), Fall.Name, I, Knie[I], Fall.KnieMin, Fall.KnieMax), FMath::IsWithinInclusive(Knie[I], Fall.KnieMin, Fall.KnieMax));
+				TestTrue(FString::Printf(TEXT("%s: Knie %d streckt sich im Stand bis auf %.0f Grad, höchstens %.0f"), Fall.Name, I, Gestreckt[I], Fall.Gestreckt), Gestreckt[I] <= Fall.Gestreckt);
+			}
+			TestTrue(FString::Printf(TEXT("%s: Beide Füße stehen %.0f %% der Zeit zugleich, mindestens %.0f"), Fall.Name, Beide / Zahl, Fall.BeideMin), Beide / Zahl >= Fall.BeideMin);
+			return true;
+		}));
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FIguSprintForm, "IGU.Rennen.SprintForm", IguRennen::Art)
 bool FIguSprintForm::RunTest(const FString&)
 {
@@ -463,7 +575,7 @@ bool FIguSprintForm::RunTest(const FString&)
 		return true;
 	}
 	// Nelson, 19.12.: „Hampelmann-mäßig“. Gemessen wird, was einen Sprinter vom Hampelmann unterscheidet. Grad, Richtwerte aus dem Sprintsport.
-	struct FSpur { double ArmVorn = -999.0; double ArmHinten = 999.0; double Weg = 0.0; double HuefteMin = 999.0; double HuefteMax = -999.0; double Knie = 0.0; double Schenkel = 0.0; double Gegen = 0.0; double HandInnen = 999.0; double RumpfMin = 999.0; double RumpfMax = -999.0; double HuefteMit = 0.0; double KnieStand[2] = {}; int32 StandZahl[2] = {}; int32 Zahl = 0; };
+	struct FSpur { double ArmVorn = -999.0; double ArmHinten = 999.0; double Weg = 0.0; double HuefteMin = 999.0; double HuefteMax = -999.0; double Knie = 0.0; double Schenkel = 0.0; double Gegen = 0.0; double HandInnen = 999.0; double RumpfMin = 999.0; double RumpfMax = -999.0; double HuefteMit = 0.0; double KnieStand[2] = {}; int32 StandZahl[2] = {}; double VorAbstand[2] = {1.0, 1.0}; double VorKnie[2] = {}; int32 Zahl = 0; };
 	// Ohne Training und so, wie die Tabelle ausgeliefert wird.
 	for (const double Stand : {0.0, 60.0})
 	{
@@ -516,14 +628,20 @@ bool FIguSprintForm::RunTest(const FString&)
 		{
 			for (int32 I = 0; I < 2; ++I)
 			{
-				if (FMath::Abs(Bild->HoleLage().StandAbstand[I]) < 0.03f)
+				// Genau in der Mitte des Stands, zwischen dem Bild davor und dem danach eingerechnet. Ein festes Fenster um die Mitte
+				// traf bei 30 Bildern je Sekunde links und rechts verschiedene Stellen, und der Unterschied lag am Takt der Bilder.
+				const FString S = Seiten[I];
+				const FVector Bein = Ort(*(TEXT("unterschenkel") + S)) - Ort(*(TEXT("oberschenkel") + S));
+				const FVector Wade = Ort(*(TEXT("fuss") + S)) - Ort(*(TEXT("unterschenkel") + S));
+				const double Knie = FMath::RadiansToDegrees(FMath::Acos(Bein.GetSafeNormal() | Wade.GetSafeNormal()));
+				const double Abstand = Bild->HoleLage().StandAbstand[I];
+				if (Spur->VorAbstand[I] < 0.0 && Abstand >= 0.0 && Abstand - Spur->VorAbstand[I] < 0.2)
 				{
-					const FString S = Seiten[I];
-					const FVector Bein = Ort(*(TEXT("unterschenkel") + S)) - Ort(*(TEXT("oberschenkel") + S));
-					const FVector Wade = Ort(*(TEXT("fuss") + S)) - Ort(*(TEXT("unterschenkel") + S));
-					Spur->KnieStand[I] += FMath::RadiansToDegrees(FMath::Acos(Bein.GetSafeNormal() | Wade.GetSafeNormal()));
+					Spur->KnieStand[I] += FMath::Lerp(Spur->VorKnie[I], Knie, -Spur->VorAbstand[I] / (Abstand - Spur->VorAbstand[I]));
 					++Spur->StandZahl[I];
 				}
+				Spur->VorAbstand[I] = Abstand;
+				Spur->VorKnie[I] = Knie;
 			}
 		}
 		const FVector Huefte = Ort(TEXT("oberschenkelR")) - Ort(TEXT("oberschenkelL"));
@@ -602,9 +720,9 @@ bool FIguHaende::RunTest(const FString&)
 				// Die Hand schneidet wie eine Klinge: Vom kleinen zum Zeigefinger geht es nach oben oder vorn, nicht zur Seite.
 				const FVector Kante = (Ort(FString(TEXT("zeigeGrund")) + S) - Ort(FString(TEXT("kleinGrund")) + S)).GetSafeNormal();
 				Spur->Kante = FMath::Max(Spur->Kante, FMath::RadiansToDegrees(FMath::Asin(FMath::Abs(Kante.Y))));
-				// Geschlossen heißt: Die Fingerspitzen liegen nebeneinander. Gemessen zwischen den Endgelenken der Nachbarn.
-				Spur->Luecke = FMath::Max(Spur->Luecke, FVector::Dist(Ort(FString(TEXT("zeigeEnd")) + S), Ort(FString(TEXT("mittelEnd")) + S)));
-				Spur->Luecke = FMath::Max(Spur->Luecke, FVector::Dist(Ort(FString(TEXT("mittelEnd")) + S), Ort(FString(TEXT("ringEnd")) + S)));
+				// Geschlossen heißt: Die Fingerspitzen liegen nebeneinander. Gemessen zwischen den Endgelenken der Nachbarn, quer zum Finger. Dass einer länger ist, zählt nicht.
+				const auto Quer = [&Ort, &Laengs, S](const TCHAR* A, const TCHAR* B) { return FVector::VectorPlaneProject(Ort(FString(A) + S) - Ort(FString(B) + S), Laengs.GetSafeNormal()).Size(); };
+				Spur->Luecke = FMath::Max3(Spur->Luecke, Quer(TEXT("zeigeEnd"), TEXT("mittelEnd")), Quer(TEXT("mittelEnd"), TEXT("ringEnd")));
 			}
 			if (Lage.Zeit < 5.0)
 			{
@@ -633,8 +751,9 @@ bool FIguBrustRuhig::RunTest(const FString&)
 	// Nelson, 19.12.: „zu viel Movement oben in der Brust“. Spannen in Grad über mehrere Schritte. Ganz starr wäre auch falsch.
 	struct FSpanne { double Min = 999.0; double Max = -999.0; void Nimm(double Wert) { Min = FMath::Min(Min, Wert); Max = FMath::Max(Max, Wert); } double Weite() const { return Max - Min; } double Mitte() const { return 0.5 * (Max + Min); } };
 	struct FSpur { FSpanne Drehen; FSpanne Kippen; FSpanne Schultern; FSpanne Seite; FSpanne Becken; double Gegen = 0.0; int32 Zahl = 0; };
-	struct FFall { const TCHAR* Name; bool bSprint; double Training; double Stick = 1.0; bool bGehen = false; double Wenigstens = 10.0; double Hoechstens = 32.0; };
-	for (const FFall& Fall : {FFall{TEXT("Gehen"), false, 0.0, 1.0, true, 3.0, 14.0}, FFall{TEXT("Halber Stick"), false, 0.0, 0.5, false, 3.0, 20.0}, FFall{TEXT("Stick zu zwei Dritteln"), false, 0.0, 0.67, false, 5.0, 26.0}, FFall{TEXT("Laufen"), false, 0.0, 1.0, false, 10.0, 28.0}, FFall{TEXT("Sprint"), true, 0.0}, FFall{TEXT("Sprint voll trainiert"), true, 100.0}})
+	struct FFall { const TCHAR* Name; bool bSprint; double Training; double Stick = 1.0; bool bGehen = false; double Wenigstens = 10.0; double Hoechstens = 32.0; double Kippen = 6.0; double Gegen = 75.0; };
+	// Kippen und Gegentakt beim Laufen: In der Aufnahme kippt der Brustkorb 9 Grad, und die Schultern gehen 71 % der Zeit gegen die Hüfte (ACCAD, Male2_C3_Run).
+	for (const FFall& Fall : {FFall{TEXT("Gehen"), false, 0.0, 1.0, true, 3.0, 14.0}, FFall{TEXT("Halber Stick"), false, 0.0, 0.5, false, 3.0, 20.0}, FFall{TEXT("Stick zu zwei Dritteln"), false, 0.0, 0.67, false, 5.0, 26.0, 10.0, 60.0}, FFall{TEXT("Laufen"), false, 0.0, 1.0, false, 10.0, 28.0, 10.0, 60.0}, FFall{TEXT("Sprint"), true, 0.0}, FFall{TEXT("Sprint voll trainiert"), true, 100.0}})
 	{
 		const TSharedRef<FSpur> Spur = MakeShared<FSpur>();
 		ADD_LATENT_AUTOMATION_COMMAND(IguRennen::FFahrt(this, FVector(0, 0, 0), 0.0, 10.0, [this, Fall, Spur](const IguRennen::FLage& Lage)
@@ -673,9 +792,9 @@ bool FIguBrustRuhig::RunTest(const FString&)
 			AddInfo(FString::Printf(TEXT("IGU-BRUST %s (%.1f m/s): Brust dreht %.0f um %.1f, kippt %.0f um %.1f, Schultern drehen %.0f, pendelt seitlich oben %.1f und am Becken %.1f cm, gegen die Hüfte %.0f %%"), Fall.Name, Lage.Tempo, Spur->Drehen.Weite(), Spur->Drehen.Mitte(), Spur->Kippen.Weite(), Spur->Kippen.Mitte(), Spur->Schultern.Weite(), Spur->Seite.Weite(), Spur->Becken.Weite(), Gegen));
 			TestTrue(FString::Printf(TEXT("%s: Brust bleibt vorn (dreht %.0f Grad, %.0f bis %.0f)"), Fall.Name, Spur->Drehen.Weite(), Fall.Wenigstens, Fall.Hoechstens), FMath::IsWithinInclusive(Spur->Drehen.Weite(), Fall.Wenigstens, Fall.Hoechstens));
 			TestTrue(FString::Printf(TEXT("%s: Brust steht nicht schief (im Mittel %.1f Grad gedreht und %.1f gekippt, höchstens 4)"), Fall.Name, Spur->Drehen.Mitte(), Spur->Kippen.Mitte()), FMath::Max(FMath::Abs(Spur->Drehen.Mitte()), FMath::Abs(Spur->Kippen.Mitte())) <= 4.0);
-			TestTrue(FString::Printf(TEXT("%s: Brust bleibt gerade (kippt %.0f Grad, höchstens 6)"), Fall.Name, Spur->Kippen.Weite()), Spur->Kippen.Weite() <= 6.0);
+			TestTrue(FString::Printf(TEXT("%s: Brust bleibt gerade (kippt %.0f Grad, höchstens %.0f)"), Fall.Name, Spur->Kippen.Weite(), Fall.Kippen), Spur->Kippen.Weite() <= Fall.Kippen);
 			TestTrue(FString::Printf(TEXT("%s: Schultern ruhig (drehen %.0f Grad, höchstens 42)"), Fall.Name, Spur->Schultern.Weite()), Spur->Schultern.Weite() <= 42.0);
-			TestTrue(FString::Printf(TEXT("%s: Brust geht gegen die Hüfte (%.0f %%, mindestens 75)"), Fall.Name, Gegen), Gegen >= 75.0);
+			TestTrue(FString::Printf(TEXT("%s: Brust geht gegen die Hüfte (%.0f %%, mindestens %.0f)"), Fall.Name, Gegen, Fall.Gegen), Gegen >= Fall.Gegen);
 			return true;
 		}));
 	}
@@ -904,6 +1023,87 @@ bool FIguAnhalten::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FIguNachsetzen, "IGU.Rennen.Nachsetzen", IguRennen::Art)
+bool FIguNachsetzen::RunTest(const FString&)
+{
+	if (IguRennen::OhneFiguren(this))
+	{
+		return true;
+	}
+	// Wer anhält, schiebt seine Füße nicht über den Boden. Er hebt sie und setzt sie nach, einen nach dem anderen.
+	// Gemessen wird in der Welt: Solange der Ballen unten ist, zählt jeder Zentimeter. Ein Mensch kommt auf null.
+	for (int32 Lauf = 0; Lauf < 36; ++Lauf)
+	{
+		struct FSpur { FString Wo; double Arg = 0.0; FVector Ballen[2]; double Weg[2] = {}; double AmEnde[2] = {}; double Breite = 0.0; int32 BeideOben = 0; bool bDa = false; double Letzte = -1.0; double Ruhe = -1.0; };
+		const TSharedRef<FSpur> Spur = MakeShared<FSpur>();
+		// Zwölf Momente im Schritt je Gangart.
+		const double Los = 2.0 + (Lauf / 3) * 0.09;
+		const TCHAR* Art = Lauf % 3 == 0 ? TEXT("Gehen") : Lauf % 3 == 1 ? TEXT("Laufen") : TEXT("Sprint");
+		ADD_LATENT_AUTOMATION_COMMAND(IguRennen::FFahrt(this, FVector(0, 0, 0), 0.0, 8.0, [this, Lauf, Los, Art, Spur](const IguRennen::FLage& Lage)
+		{
+			if (Lage.Zeit < Los)
+			{
+				Lage.Koerper->DrueckeLaufen(FVector2D(0.0, 1.0));
+				Lage.Koerper->DrueckeGehen(Lauf % 3 == 0);
+				Lage.Koerper->DrueckeSprint(Lauf % 3 == 2);
+				return false;
+			}
+			const double Seit = Lage.Zeit - Spur->Letzte;
+			if (Seit < IguRennen::Takt)
+			{
+				return false;
+			}
+			Spur->Letzte = Lage.Zeit;
+			const USkeletalMeshComponent* Netz = Lage.Koerper->GetMesh();
+			const FVector Jetzt[2] = {Netz->GetSocketLocation(TEXT("zehenL")), Netz->GetSocketLocation(TEXT("zehenR"))};
+			const double Boden = Netz->GetComponentLocation().Z + IguRennen::BallenRuhe(*Lage.Koerper) + 0.8;
+			int32 Verlauf = -1;
+			if (FParse::Value(FCommandLine::Get(), TEXT("IguVerlauf="), Verlauf) && Verlauf == Lauf && Lage.Zeit < Los + 1.6)
+			{
+				const FIguLaufLage& Bild = Cast<UIguLaufBild>(Netz->GetAnimInstance())->HoleLage();
+				UE_LOG(LogTemp, Display, TEXT("VERLAUF %.3f v %.2f Stehen %.2f | L %.2f: x %.1f z %.1f Kn %.1f | R %.2f: x %.1f z %.1f Kn %.1f | Becken %.1f"), Lage.Zeit - Los, Lage.Tempo, Bild.Gewicht[0], Bild.StandAbstand[0], Jetzt[0].X, Jetzt[0].Z - Boden + 0.8, Netz->GetSocketLocation(TEXT("fussL")).Z, Bild.StandAbstand[1], Jetzt[1].X, Jetzt[1].Z - Boden + 0.8, Netz->GetSocketLocation(TEXT("fussR")).Z, Netz->GetSocketLocation(TEXT("huefte")).Z);
+			}
+			if (Spur->bDa)
+			{
+				for (int32 Seite = 0; Seite < 2; ++Seite)
+				{
+					if (Jetzt[Seite].Z < Boden && Spur->Ballen[Seite].Z < Boden)
+					{
+						const double Stueck = FVector::Dist2D(Jetzt[Seite], Spur->Ballen[Seite]);
+						Spur->Weg[Seite] += Stueck;
+						if (Stueck > Spur->Arg)
+						{
+							const FIguLaufLage& Bild = Cast<UIguLaufBild>(Netz->GetAnimInstance())->HoleLage();
+							Spur->Arg = Stueck;
+							Spur->Wo = FString::Printf(TEXT("%.2f s nach dem Loslassen, %.1f m/s, Fuß %d bei %.2f im Schritt, Stehen %.2f, Ballen %.1f cm über der Ruhe"), Lage.Zeit - Los, Lage.Tempo, Seite, Bild.StandAbstand[Seite], Bild.Gewicht[0], Jetzt[Seite].Z - Boden + 0.8);
+						}
+					}
+				}
+				Spur->Ruhe = Spur->Ruhe < 0.0 && Lage.Tempo < 0.1 ? Lage.Zeit : Spur->Ruhe;
+				Spur->BeideOben += Spur->Ruhe > 0.0 && Lage.Zeit > Spur->Ruhe + 0.4 && Jetzt[0].Z > Boden && Jetzt[1].Z > Boden;
+			}
+			Spur->Ballen[0] = Jetzt[0];
+			Spur->Ballen[1] = Jetzt[1];
+			Spur->bDa = true;
+			if (Lage.Zeit < Los + 2.5)
+			{
+				return false;
+			}
+			const FTransform Ort = Netz->GetComponentTransform();
+			Spur->Breite = FMath::Abs(Ort.InverseTransformPosition(Jetzt[0]).Y - Ort.InverseTransformPosition(Jetzt[1]).Y);
+			AddInfo(FString::Printf(TEXT("IGU-NACHSETZEN %s %d: gerutscht L %.1f und R %.1f cm, am Ende ein Fuß %.0f cm vor dem anderen. Am meisten %.1f cm: %s"), Art, Lauf, Spur->Weg[0], Spur->Weg[1], Spur->Breite, Spur->Arg, *Spur->Wo));
+			for (int32 Seite = 0; Seite < 2; ++Seite)
+			{
+				TestTrue(FString::Printf(TEXT("%s, Anhalten %d: Fuß %d rutscht %.1f cm, höchstens 6"), Art, Lauf, Seite, Spur->Weg[Seite]), Spur->Weg[Seite] <= 6.0);
+			}
+			TestTrue(FString::Printf(TEXT("%s, Anhalten %d: Er steht zum Schluss, ein Fuß %.0f cm vor dem anderen, höchstens 14"), Art, Lauf, Spur->Breite), Spur->Breite <= 14.0);
+			TestEqual(FString::Printf(TEXT("%s, Anhalten %d: Im Stehen sind nie beide Füße in der Luft"), Art, Lauf), Spur->BeideOben, 0);
+			return true;
+		}));
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FIguTreppeRuhig, "IGU.Rennen.TreppeRuhig", IguRennen::Art)
 bool FIguTreppeRuhig::RunTest(const FString&)
 {
@@ -995,6 +1195,69 @@ bool FIguFuesseAufSchraege::RunTest(const FString&)
 			return true;
 		}));
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FIguFigurwechsel, "IGU.Rennen.Figurwechsel", IguRennen::Art)
+bool FIguFigurwechsel::RunTest(const FString&)
+{
+	if (IguRennen::OhneFiguren(this))
+	{
+		return true;
+	}
+	// F im vollen Lauf: Jede Figur rennt sofort weiter, steht auf dem Boden, trägt ihre Teile, und am Ende ist es wieder die erste.
+	struct FSpur { int32 Wechsel = 0; double Seit = 0.0; FName Erste; FName Letzte; double Tiefster = 1e9; double Hueftweg = 0.0; };
+	const TSharedRef<FSpur> Spur = MakeShared<FSpur>();
+	ADD_LATENT_AUTOMATION_COMMAND(IguRennen::FFahrt(this, FVector(0, 0, 0), 0.0, 20.0, [this, Spur](const IguRennen::FLage& Lage)
+	{
+		AIguKoerper& Koerper = *Lage.Koerper;
+		const int32 Zahl = Koerper.WeitereFiguren.Num() + 1;
+		Koerper.DrueckeLaufen(FVector2D(0.0, 1.0));
+		if (Spur->Letzte.IsNone())
+		{
+			Spur->Erste = Spur->Letzte = Koerper.HoleFigur().Nummer;
+		}
+		const USkeletalMeshComponent* Netz = Koerper.GetMesh();
+		const double Dauer = Lage.Zeit - Spur->Seit;
+		if (Dauer > 0.5)
+		{
+			for (const TCHAR* Name : {TEXT("zehenL"), TEXT("zehenR")})
+			{
+				Spur->Tiefster = FMath::Min(Spur->Tiefster, Netz->GetSocketLocation(Name).Z);
+			}
+		}
+		if (Dauer < 1.6)
+		{
+			return false;
+		}
+		const FString Wer = Koerper.HoleFigur().Nummer.ToString();
+		const UIguLaufBild* Bild = Cast<UIguLaufBild>(Netz->GetAnimInstance());
+		TestTrue(Wer + TEXT(": Alle Clips sind da"), Bild && Bild->IstVollstaendig());
+		TestFalse(Wer + TEXT(": ist kein Klotz"), Koerper.IstKlotz());
+		TestTrue(FString::Printf(TEXT("%s: rennt weiter (%.1f m/s)"), *Wer, Lage.Tempo), Lage.Tempo > 0.9 * Koerper.Werte().LaufenTempo);
+		TestEqual(Wer + TEXT(": trägt alle Teile"), Koerper.HoleTeile().Num(), Koerper.HoleFigur().Teile.Num());
+		TestEqual(Wer + TEXT(": Ballen am Boden, Höhe in cm"), Spur->Tiefster, IguRennen::BallenRuhe(Koerper), 0.8);
+		for (const USkeletalMeshComponent* Teil : Koerper.HoleTeile())
+		{
+			// Läuft ein Teil nicht mit, bleibt sein Becken in der Ruhehaltung stehen.
+			const double Weg = FVector::Dist(Teil->GetSocketLocation(TEXT("unterschenkelL")), Netz->GetSocketLocation(TEXT("unterschenkelL")));
+			TestTrue(FString::Printf(TEXT("%s: %s läuft mit (Knie %.2f cm daneben)"), *Wer, *Teil->GetSkeletalMeshAsset()->GetName(), Weg), Weg < 0.1);
+		}
+		if (Spur->Wechsel == Zahl)
+		{
+			TestEqual(TEXT("Nach einer Runde ist es wieder die erste"), Koerper.HoleFigur().Nummer, Spur->Erste);
+			return true;
+		}
+		APlayerController* Spieler = Lage.Welt->GetFirstPlayerController();
+		const FInputDeviceId Geraet = IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
+		FViewport* Sicht = Lage.Welt->GetGameViewport() ? Lage.Welt->GetGameViewport()->Viewport : nullptr;
+		Spieler->InputKey(FInputKeyEventArgs(Sicht, Geraet, EKeys::F, IE_Pressed, FPlatformTime::Cycles64()));
+		Spieler->InputKey(FInputKeyEventArgs(Sicht, Geraet, EKeys::F, IE_Released, FPlatformTime::Cycles64()));
+		++Spur->Wechsel;
+		Spur->Seit = Lage.Zeit;
+		Spur->Tiefster = 1e9;
+		return false;
+	}));
 	return true;
 }
 

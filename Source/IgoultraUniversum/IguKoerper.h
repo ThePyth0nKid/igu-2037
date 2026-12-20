@@ -1,4 +1,4 @@
-// IGU 2037. Eigener Code, Apache-2.0, siehe LICENSE.
+// Ultra 2037. Eigener Code, Apache-2.0, siehe LICENSE.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -12,6 +12,25 @@ class UInputMappingContext;
 class USpringArmComponent;
 class UStaticMeshComponent;
 struct FInputActionValue;
+
+/** Eine Figur: ihr Netz, ihre Bewegungen und was sie trägt. Jedes Skelett hat andere Maße, darum gehören die Clips zur Figur. */
+USTRUCT()
+struct FIguFigur
+{
+	GENERATED_BODY()
+
+	/** Nummer aus dem Register. */
+	UPROPERTY(Config) FName Nummer;
+	UPROPERTY(Config) FSoftObjectPath Netz;
+	/** Ordner und Anfang aller Clipnamen. */
+	UPROPERTY(Config) FString Clips = TEXT("/Game/Bewegung/IGU_");
+	/** Messwerte dieser Clips, unter Content. */
+	UPROPERTY(Config) FString Masse = TEXT("Daten/Laufclips.csv");
+	/** Netze, die auf demselben Skelett mitlaufen: Augen, Kleidung. */
+	UPROPERTY(Config) TArray<FSoftObjectPath> Teile;
+	/** Materialplätze des Körpers, die unter der Kleidung liegen und sonst durchstechen. */
+	UPROPERTY(Config) TArray<FName> Verdeckt;
+};
 
 /** Der Körper, den man spielt. Kennt nur die Nummer der Figur. Fehlt ihr Netz, steht ein Klotz da. */
 UCLASS(Config = Game)
@@ -30,6 +49,14 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "IGU")
 	FSoftObjectPath FigurNetz;
 
+	/** Weitere Figuren, mit F der Reihe nach. Fehlt ihr Netz, bleibt die alte. */
+	UPROPERTY(Config)
+	TArray<FIguFigur> WeitereFiguren;
+
+	/** Mit dieser Figur fängt das Spiel an. Leer oder ohne Netz: die erste. -IguFigur= geht vor. */
+	UPROPERTY(Config)
+	FName StartFigur;
+
 	/** Aus: Fehlt das Netz, sieht man gar nichts statt eines Klotzes. Nur für die Sabotage. */
 	UPROPERTY(Config)
 	bool bKlotzZeigen = true;
@@ -40,6 +67,11 @@ public:
 
 	/** Setzt das Netz. Gibt false zurück und zeigt den Klotz, wenn es fehlt. */
 	bool ZieheFigurAn(const FSoftObjectPath& Netz);
+
+	/** Wechselt Netz, Bewegungen und Kleidung. Gibt false zurück und ändert nichts, wenn es die Figur nicht gibt. */
+	bool WerdeFigur(FName Nummer);
+	const FIguFigur& HoleFigur() const { return Figur; }
+	const TArray<TObjectPtr<USkeletalMeshComponent>>& HoleTeile() const { return Teile; }
 
 	bool IstKlotz() const;
 
@@ -67,6 +99,12 @@ public:
 
 	/** Höhe der Kamera gegenüber der Kapsel in cm und Neigung zur Seite in Grad. Kommt vom Laufbild: Stufen, Schritte, Kurven. */
 	void SetzeKameraAusgleich(double Hoehe, double Rollen = 0.0);
+
+	/** Hält ihn an Ort und Stelle: Laufen, Springen und Umsehen gehen nicht, solange die Hände etwas anderes tun. */
+	void HalteFest(bool bFest);
+
+	/** Nur für Aufnahmen: Die Kamera bleibt in festem Abstand und fester Höhe, statt dem Tempo zu folgen. Zentimeter und Grad. */
+	void HalteKamera(double Abstand, double Hoehe, double Winkel);
 
 	/** Trainingsstand, 0 bis 100. Er macht zeitweise schneller, solange die Puste reicht. */
 	void SetzeTraining(double Stand);
@@ -102,10 +140,21 @@ private:
 	void Umsehen(const FVector2D& Grad);
 	void SprintUmschalten();
 	void ZumStart();
+	/** Bringt ihn in den Flur vor dem Waschraum. */
+	void ZumWaschraum();
+	void Benutzen();
+	void NaechsteFigur();
 	void Beenden();
 
 	/** 0 beim Laufen und langsamer, 1 bei vollem Sprint. */
 	double SprintAnteil() const;
+
+	/** Alle Figuren in der Reihenfolge, in der F sie zeigt. Die erste ist die aus FigurNummer und FigurNetz. */
+	TArray<FIguFigur> AlleFiguren() const;
+	void ZieheTeileAn();
+
+	UPROPERTY(Transient) FIguFigur Figur;
+	UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> Teile;
 
 	FIguBewegung Bewegung;
 	FTransform Start;
@@ -117,6 +166,8 @@ private:
 	/** Beim Antritt läuft er der Kamera davon, dann holt sie auf. In cm. */
 	double KameraZurueck = 0.0;
 	double LetztesTempo = 0.0;
+	bool bKameraFest = false;
+	bool bFestgehalten = false;
 	bool bSprint = false;
 	bool bGehen = false;
 	/** Der linke Stick schaltet den Sprint ein, bis man ihn loslässt. */

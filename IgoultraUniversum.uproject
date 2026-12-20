@@ -2,7 +2,7 @@
 	"FileVersion": 3,
 	"EngineAssociation": "5.9",
 	"Category": "",
-	"Description": "IGU 2037",
+	"Description": "Ultra 2037",
 	"Modules": [
 		{ "Name": "IgoultraUniversum", "Type": "Runtime", "LoadingPhase": "Default" }
 	],

@@ -1,4 +1,4 @@
-// IGU 2037. Eigener Code, Apache-2.0, siehe LICENSE.
+// Ultra 2037. Eigener Code, Apache-2.0, siehe LICENSE.
 #include "IguStartprobe.h"
 
 #include "Dom/JsonObject.h"
@@ -16,6 +16,7 @@
 #include "IguLaufBild.h"
 #include "IguPlatz.h"
 #include "IguTeststrecke.h"
+#include "IguWaschraum.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/CoreMisc.h"
@@ -45,6 +46,11 @@ namespace
 
 	TArray<FStueck> BaueRunde()
 	{
+		// Nur gehen: geradeaus, wenden, zurück und stehen bleiben.
+		if (FParse::Param(FCommandLine::Get(), TEXT("IguNurGehen")))
+		{
+			return {{14.0, 0.0, EGang::Gehen}, {14.0, 3.0, EGang::Gehen}, {3.0, 3.0, EGang::Gehen}};
+		}
 		// Erst gehen, laufen, sprinten auf der Geraden, damit man alle drei Gangarten sieht.
 		TArray<FStueck> Runde = {{4.0, 0.0, EGang::Gehen}, {16.0, 0.0, EGang::Laufen}, {52.0, 0.0, EGang::Sprint}, {60.0, 7.0, EGang::Sprint}};
 		for (int32 Nr = S::SlalomStangen - 1; Nr >= 0; --Nr)
@@ -76,7 +82,11 @@ void UIguStartprobe::Initialize(FSubsystemCollectionBase& Sammlung)
 	FParse::Value(FCommandLine::Get(), TEXT("IguStartprobe="), Datei);
 	FParse::Value(FCommandLine::Get(), TEXT("IguMessdauer="), Messdauer);
 	FParse::Value(FCommandLine::Get(), TEXT("IguEtappen="), Etappen);
+	FParse::Value(FCommandLine::Get(), TEXT("IguAb="), AbEtappe);
 	FParse::Value(FCommandLine::Get(), TEXT("IguBlick="), Blick);
+	FParse::Value(FCommandLine::Get(), TEXT("IguRundum="), Rundum);
+	bLicht = FParse::Param(FCommandLine::Get(), TEXT("IguLicht"));
+	FParse::Value(FCommandLine::Get(), TEXT("IguDrehen="), RundumGrad);
 	bRunde = FParse::Param(FCommandLine::Get(), TEXT("IguRunde"));
 }
 
@@ -85,10 +95,120 @@ TStatId UIguStartprobe::GetStatId() const
 	RETURN_QUICK_DECLARE_CYCLE_STAT(UIguStartprobe, STATGROUP_Tickables);
 }
 
+bool UIguStartprobe::RenneRundum(AIguKoerper& Koerper, float Zeit)
+{
+	// Erst in den Tritt kommen, dann sechs Sekunden Fahrt.
+	constexpr double Anlaufen = 3.0;
+	constexpr double Fahrt = 6.0;
+	RundumZeit += Zeit;
+	Schnellstes = FMath::Max(Schnellstes, Koerper.GetVelocity().Size2D() / 100.0);
+	if (RundumZeit > Anlaufen + Fahrt)
+	{
+		Steht = 3.0;
+		return true;
+	}
+	const double Gier = Blick + RundumGrad * FMath::Clamp((RundumZeit - Anlaufen) / Fahrt, 0.0, 1.0);
+	Koerper.HalteKamera(400.0, 2.0, 46.0);
+	Koerper.GetController()->SetControlRotation(FRotator(-5.0, Gier, 0.0));
+	const FVector2D Richtung = FVector2D(1.0, 0.0).GetRotated(-Gier);
+	Koerper.DrueckeLaufen(FVector2D(Richtung.Y, Richtung.X));
+	Koerper.DrueckeGehen(Rundum == 1);
+	Koerper.DrueckeSprint(Rundum == 3);
+	return false;
+}
+
+bool UIguStartprobe::MacheLicht(AIguKoerper& Koerper, float Zeit)
+{
+	const TActorIterator<AIguWaschraum> Es(GetWorld());
+	if (!Es)
+	{
+		return true;
+	}
+	AIguWaschraum& Raum = **Es;
+	AController* Spieler = Koerper.GetController();
+	LichtUhr += Zeit;
+	const auto Weiter = [this]() { ++LichtSchritt; LichtUhr = 0.0; return false; };
+	// Führt die Hand in dieser Zeit weich von hier nach da.
+	const auto Ziehe = [&](const FVector2D& Von, const FVector2D& Nach, double Dauer)
+	{
+		if (LichtUhr - Zeit <= 0.0)
+		{
+			Raum.Greife(Von);
+		}
+		Raum.Fuehre(FMath::Lerp(Von, Nach, FMath::SmoothStep(0.0, Dauer, LichtUhr)));
+		if (LichtUhr < Dauer + 0.25)
+		{
+			return false;
+		}
+		Raum.LasseLos();
+		return true;
+	};
+	switch (LichtSchritt)
+	{
+	case 0:
+		Koerper.SetzeAn(AIguWaschraum::Ankunft() * 100.0, 0.0);
+		return Weiter();
+	case 1:
+		return LichtUhr > 1.0 ? Weiter() : false;
+	case 2:
+	{
+		const FVector Weg = AIguWaschraum::Mitte + FVector(0.2, 0.2, 0.0) - Koerper.GetActorLocation() / 100.0;
+		if (Weg.Size2D() < 0.35 || LichtUhr > 8.0)
+		{
+			return Weiter();
+		}
+		Spieler->SetControlRotation(FMath::RInterpTo(Spieler->GetControlRotation(), FRotator(-6.0, FMath::RadiansToDegrees(FMath::Atan2(Weg.Y, Weg.X)), 0.0), Zeit, 4.f));
+		const FVector2D Richtung = FVector2D(Weg).GetSafeNormal().GetRotated(-Spieler->GetControlRotation().Yaw);
+		Koerper.DrueckeLaufen(FVector2D(Richtung.Y, Richtung.X));
+		Koerper.DrueckeGehen(true);
+		return false;
+	}
+	case 3:
+		Spieler->SetControlRotation(FMath::RInterpTo(Spieler->GetControlRotation(), FRotator(-4.0, 90.0, 0.0), Zeit, 4.f));
+		if (LichtUhr > 1.2)
+		{
+			Raum.Benutze(Koerper);
+			return Weiter();
+		}
+		return false;
+	case 4:
+		return LichtUhr > 2.2 ? Weiter() : false;
+	case 5:
+		return Ziehe(Raum.EndeOrt(1, 1), AIguWaschraum::KlemmenOrt(EIguKlemme::LampeB) + FVector2D(0.8, -0.6), 1.4) ? Weiter() : false;
+	case 6:
+		return LichtUhr > 0.5 ? Weiter() : false;
+	case 7:
+		return Ziehe(Raum.EndeOrt(1, 0), AIguWaschraum::KlemmenOrt(EIguKlemme::Minus) + FVector2D(-0.7, 0.5), 1.4) ? Weiter() : false;
+	case 8:
+		LichtAmpere = Raum.HoleKreis().Strom;
+		if (LichtUhr > 3.0)
+		{
+			Raum.Benutze(Koerper);
+			return Weiter();
+		}
+		return false;
+	case 9:
+		return LichtUhr > 3.5 ? Weiter() : false;
+	case 10:
+		Koerper.SetzeAn(FVector::ZeroVector, 0.0);
+		return Weiter();
+	default:
+		Steht += Zeit;
+		return Steht > 2.0;
+	}
+}
+
 bool UIguStartprobe::RenneRunde(AIguKoerper& Koerper, float Zeit)
 {
 	static const TArray<FStueck> Runde = BaueRunde();
 	const int32 Letzte = FMath::Min(Runde.Num(), Etappen);
+	if (AbEtappe > Etappe && Runde.IsValidIndex(AbEtappe))
+	{
+		const FStueck& Davor = Runde[AbEtappe - 1];
+		Etappe = AbEtappe;
+		KameraGier = FMath::RadiansToDegrees(FMath::Atan2(Runde[Etappe].Y - Davor.Y, Runde[Etappe].X - Davor.X));
+		Koerper.SetzeAn(FVector(Davor.X, Davor.Y, 0.0) * 100.0, KameraGier);
+	}
 	const FVector Ort = Koerper.GetActorLocation() / 100.0;
 	Schnellstes = FMath::Max(Schnellstes, Koerper.GetVelocity().Size2D() / 100.0);
 	if (Etappe >= Letzte)
@@ -173,7 +293,7 @@ void UIguStartprobe::Tick(float Zeit)
 	}
 	Bildzeiten.Add(Bildzeit);
 
-	const bool bFertig = bRunde && Koerper ? RenneRunde(*Koerper, Zeit) : Jetzt - MessBeginn > Messdauer;
+	const bool bFertig = bRunde && Koerper ? (bLicht ? MacheLicht(*Koerper, Zeit) : Rundum > 0 ? RenneRundum(*Koerper, Zeit) : RenneRunde(*Koerper, Zeit)) : Jetzt - MessBeginn > Messdauer;
 	if (bFertig || Jetzt - MessBeginn > 120.0)
 	{
 		SchreibeBericht();
@@ -222,6 +342,7 @@ void UIguStartprobe::SchreibeBericht() const
 		Bericht->SetNumberField(TEXT("runde_etappe"), Etappe);
 		Bericht->SetNumberField(TEXT("runde_s"), LetzteZeit - MessBeginn);
 		Bericht->SetNumberField(TEXT("schnellstes_ms"), Schnellstes);
+		Bericht->SetNumberField(TEXT("licht_ampere"), LichtAmpere);
 	}
 
 	const TActorIterator<AIguPlatz> Platz(Welt);
@@ -237,7 +358,7 @@ void UIguStartprobe::SchreibeBericht() const
 		Bericht->SetNumberField(TEXT("fuss_ueber_boden_cm"), Koerper->FussHoehe() - Platz->BodenHoehe());
 		Bericht->SetNumberField(TEXT("sohle_ueber_boden_cm"), Koerper->SohlenHoehe() - Platz->BodenHoehe());
 		Bericht->SetNumberField(TEXT("koerperhoehe_cm"), Koerper->KoerperHoehe());
-		Bericht->SetStringField(TEXT("figur"), Koerper->IstKlotz() ? TEXT("Klotz") : Koerper->FigurNummer.ToString());
+		Bericht->SetStringField(TEXT("figur"), Koerper->IstKlotz() ? TEXT("Klotz") : Koerper->HoleFigur().Nummer.ToString());
 	}
 
 	FString Text;

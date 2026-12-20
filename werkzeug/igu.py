@@ -1,4 +1,4 @@
-"""Bauen, prüfen und packen für IGU 2037, ohne offenen Editor.
+"""Bauen, prüfen und packen für Ultra 2037, ohne offenen Editor.
 
   python werkzeug/igu.py bauen                  Editor-Fassung übersetzen
   python werkzeug/igu.py test                   bauen, Tests ohne Bild fahren, urteilen
@@ -46,7 +46,7 @@ SABOTAGEN = {
     "boden": (_PLATZ + "bBodenTraegt=False", "IGU.Fundament.PlatzTraegt"),
     "kante": (_PLATZ + "KanteMeter=3", "IGU.Fundament.PlatzTraegt"),
     "linien": (_PLATZ + "RasterReichweite=0", "IGU.Fundament.PlatzHatLinien"),
-    "figur": ("-ini:Game:[/Script/IgoultraUniversum.IguKoerper]:FigurNetz=/Game/Fehlt/Fehlt.Fehlt", "IGU.Fundament.KoerperSteht"),
+    "figur": ("-ini:Game:[/Script/IgoultraUniversum.IguKoerper]:FigurNetz=/Game/Fehlt/Fehlt.Fehlt -ini:Game:[/Script/IgoultraUniversum.IguKoerper]:StartFigur=Fehlt", "IGU.Fundament.KoerperSteht"),
     "strecke": ("-ini:Game:[/Script/IgoultraUniversum.IguTeststrecke]:bAufgebaut=False", "IGU.Rennen.RampeUndTreppe"),
     "klotz": ("-ini:Game:[/Script/IgoultraUniversum.IguKoerper]:bKlotzZeigen=False", "IGU.Fundament.KlotzOhneNetz"),
     "slalom": ("-ini:Game:[/Script/IgoultraUniversum.IguTeststrecke]:SlalomDicke=4", "IGU.Rennen.Slalom"),
@@ -74,6 +74,13 @@ SABOTAGEN = {
     "puste": ("PusteTrainiert=4", "IGU.Rennen.Training"),
     "atem": ("PusteErholen=60", "IGU.Rennen.Puste"),
     "tasten": ("-ini:Game:[/Script/IgoultraUniversum.IguKoerper]:bTastenBelegt=False", "IGU.Rennen.Tasten"),
+    "aufnahme": ("-ini:Game:[/Script/IgoultraUniversum.IguLaufBild]:bAufnahme=False", "IGU.Rennen.GangForm"),
+    "fersen": ("-ini:Game:[/Script/IgoultraUniversum.IguLaufBild]:Fersenhub=0.4", "IGU.Rennen.GangForm"),
+    "lampe": ("-ini:Game:[/Script/IgoultraUniversum.IguWaschraum]:LampeWatt=1.1", "IGU.Licht.Waschraum"),
+    "rasten": ("-ini:Game:[/Script/IgoultraUniversum.IguWaschraum]:Einrasten=0.2", "IGU.Licht.Waschraum"),
+    "kurz": ("-ini:Game:[/Script/IgoultraUniversum.IguWaschraum]:bDrahtSpringtAb=False", "IGU.Licht.Kurzschluss"),
+    "hilfen": ("-ini:Game:[/Script/IgoultraUniversum.IguWaschraum]:bHilfen=False", "IGU.Licht.Hilfen"),
+    "halten": ("-ini:Game:[/Script/IgoultraUniversum.IguLaufBild]:bFuesseHalten=False", "IGU.Rennen.Nachsetzen"),
     "fuesse": ("-ini:Game:[/Script/IgoultraUniversum.IguLaufBild]:bFuesseAufBoden=False", "IGU.Rennen.FuesseAufRampe"),
 }
 PRUEFTABELLE = WURZEL / "werkzeug" / "bewegung_pruefung.csv"
@@ -259,7 +266,8 @@ def mit_sabotage(befehl, name, ordner):
     """Hängt den Schalter der Sabotage an. Werte der Tabelle landen in einer eigenen Kopie neben dem Bericht."""
     schalter = SABOTAGEN[name][0] if name else ""
     if not schalter or schalter.startswith("-"):
-        return befehl + [f"-IguTabelle={PRUEFTABELLE}"] + ([schalter] if schalter else [])
+        # Mehrere Schalter stehen mit Leerzeichen getrennt, Pfade darin haben keine.
+        return befehl + [f"-IguTabelle={PRUEFTABELLE}"] + schalter.split()
     art, _, zuweisung = schalter.rpartition(":")
     feld, wert = zuweisung.split("=")
     quelle = WURZEL / TABELLE if art else PRUEFTABELLE
@@ -468,6 +476,10 @@ def testlauf(a):
     befehl = mit_sabotage(befehl, a.sabotage, ordner)
     if a.ohne_figuren:
         befehl.append("-IguOhneFiguren")
+    if getattr(a, "figur", None):
+        befehl.append(f"-IguFigur={a.figur}")
+    if os.environ.get("IGU_VERLAUF"):
+        befehl.append(f"-IguVerlauf={os.environ['IGU_VERLAUF']}")
     code = starte(befehl, ordner / "ausgabe.txt", 600,
                   lambda: log.exists() and b"TEST COMPLETE. EXIT CODE" in log.read_bytes())
     maengel = log_funde(log)
@@ -525,6 +537,10 @@ def paket(a):
         maengel.append("Während des Packens haben sich Quellen geändert")
     for m in maengel:
         print(f"  ROT   {m}")
+    eigene = WURZEL / "Content" / "Privat"
+    if not maengel and eigene.exists():
+        # Sätze aus der Geschichte liegen nicht im offenen Repo. In unser eigenes Paket gehören sie trotzdem.
+        shutil.copytree(eigene, PAKET / "Windows" / "IgoultraUniversum" / "Content" / "Privat", dirs_exist_ok=True)
     if not maengel:
         STEMPEL.write_text(json.dumps({"quellstand": vorher, "tabelle": hashlib.sha256((WURZEL / TABELLE).read_bytes()).hexdigest(), "zeit": time.strftime("%Y-%m-%d %H:%M:%S")}), encoding="utf-8")
     print(f"PAKET GRÜN: {EXE}" if not maengel else f"PAKET ROT, Log: {log}")
@@ -541,11 +557,22 @@ def spiel(a):
     return [str(engine() / "Binaries" / "Win64" / "UnrealEditor.exe"), str(PROJEKT), "-game"], WURZEL / "Saved"
 
 
+GANGARTEN = ("gehen", "laufen", "sprint")
+
+
 def runde(a):
     """Schalter für den Autopiloten."""
+    return ([f"-IguFigur={a.figur}"] if getattr(a, "figur", None) else []) + strecke(a)
+
+
+def strecke(a):
     if a.stehen:
         return []
-    return ["-IguRunde"] + ([f"-IguEtappen={a.etappen}"] if a.etappen else []) + ([f"-IguBlick={a.blick}"] if a.blick else [])
+    if getattr(a, "licht", False):
+        return ["-IguRunde", "-IguLicht"]
+    if getattr(a, "rundum", None):
+        return ["-IguRunde", f"-IguRundum={1 + GANGARTEN.index(a.rundum)}", f"-IguDrehen={a.drehen}", f"-IguBlick={a.blick}"]
+    return ["-IguRunde"] + (["-IguNurGehen"] if a.gehen else []) + ([f"-IguEtappen={a.etappen}"] if a.etappen else []) + ([f"-IguAb={a.ab}"] if a.ab else []) + ([f"-IguBlick={a.blick}"] if a.blick else [])
 
 
 def sprint_soll(a):
@@ -555,9 +582,20 @@ def sprint_soll(a):
     return wert["SprintTempo"] + (wert["SprintTempoTrainiert"] - wert["SprintTempo"]) * wert["Training"] / 100
 
 
+def gang_soll(a):
+    """So schnell muss er in dieser Runde mindestens gewesen sein, aus der Tabelle des Spiels."""
+    art = getattr(a, "rundum", None) or ("gehen" if a.gehen else "sprint")
+    if art == "sprint":
+        return sprint_soll(a) - 0.4
+    tabelle = (WURZEL if a.roh else PAKET / "Windows" / "IgoultraUniversum") / TABELLE
+    return 0.95 * float(re.search(rf"(?m)^{art.capitalize()}Tempo;([^;]*)", tabelle.read_text(encoding="utf-8-sig"))[1].replace(",", "."))
+
+
 def runde_pruefungen(b, a):
+    if getattr(a, "licht", False):
+        return {"Er hat Licht gemacht, 0,2 A auf ein Prozent genau": abs(b.get("licht_ampere", 0) - 0.2) <= 0.002, "Bis zum Ende gespielt": b.get("runde_fertig") is True}
     return {} if a.stehen else {"Runde zu Ende gelaufen": b.get("runde_fertig") is True,
-                                "Sprint erreicht, so schnell wie das Training erlaubt": b.get("schnellstes_ms", 0) >= sprint_soll(a) - 0.4 or bool(a.etappen)}
+                                "Tempo der Gangart erreicht": b.get("schnellstes_ms", 0) >= gang_soll(a) or bool(a.etappen or a.ab)}
 
 
 def pruefe_paket():
@@ -640,23 +678,27 @@ def clip(a):
     pruefe_platz(2.5, 5.0, 60.0)
     ordner, seit = neuer_ordner("clip"), time.time() - 1
     datei = ordner / "startprobe.json"
-    code = starte(vorn + [f"-IguStartprobe={datei}", "-IguMessdauer=6", "-benchmark", "-fps=30", "-dumpmovie", "-RenderOffscreen", *runde(a),  # ohne Fenster, stört niemanden
+    code = starte(vorn + [f"-IguStartprobe={datei}", "-IguMessdauer=6", "-benchmark", f"-fps={a.fps}", "-dumpmovie", "-RenderOffscreen", "-traceautostart=0", *runde(a),  # ohne Fenster, stört niemanden
                    f"-ResX={a.breite}", f"-ResY={a.hoehe}", "-windowed", "-unattended", f"-abslog={ordner / 'spiel.log'}"],
                   ordner / "ausgabe.txt", 900)
     bilder = sorted(x for x in (ablage / "Screenshots").rglob("MovieFrame*")
                     if re.fullmatch(r"MovieFrame\d+", x.stem) and x.stat().st_mtime >= seit)
     b = json.loads(datei.read_text(encoding="utf-8")) if datei.exists() else {}
     ziel, liste = ordner / "clip.mp4", ordner / "bilder.txt"
+    alle, menge = bilder, len(bilder)
+    if getattr(a, "rundum", None):
+        # Anlaufen und das Stehenbleiben nach dem Bericht gehören nicht in den Film. Die Fahrt dauert sechs Sekunden.
+        bilder = bilder[-8 * a.fps:-2 * a.fps]
     if bilder:
-        liste.write_text("".join(f"file '{x.as_posix()}'\nduration {1 / 30:.6f}\n" for x in bilder), encoding="utf-8")
-        fehler = subprocess.run([ffmpeg(), "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(liste), "-r", "30",
+        liste.write_text("".join(f"file '{x.as_posix()}'\nduration {1 / a.fps:.6f}\n" for x in bilder), encoding="utf-8")
+        fehler = subprocess.run([ffmpeg(), "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(liste), "-r", str(a.fps),
                                  "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", str(ziel)]).returncode
         if not fehler and ziel.exists():
-            for x in bilder:
+            for x in alle:
                 x.unlink()
     print(f"Clip: {ziel}, {len(bilder)} Bilder")
     return melde(koerper_pruefungen(b, a) | runde_pruefungen(b, a) | {
-        "Clip ist lang genug": len(bilder) >= 270,
+        "Clip ist lang genug": menge >= 9 * a.fps,
         "Clip ist geschrieben": ziel.exists(),
         "Sauberes Ende": code == 0 and not log_funde(ordner / "spiel.log"),
     })
@@ -696,6 +738,8 @@ def main():
         if name == "test":
             p.add_argument("--nur", help="nur Tests, die so anfangen, zum Beispiel IGU.Rennen.Anhalten")
             p.add_argument("--fps", type=int, default=60, help="Bildrate der Tests, zum Beispiel 30 oder 144")
+        if name in ("test", "probe", "clip"):
+            p.add_argument("--figur", help="Nummer einer Figur aus WeitereFiguren, sonst die erste")
         if name in ("test", "probe"):
             p.add_argument("--sabotage", choices=[*SABOTAGEN, "alle"] if name == "test" else list(SABOTAGEN), help="Fehler einbauen, muss rot werden. „alle“ prüft jeden einzeln, dann ist 0 gut")
         if name in ("probe", "clip"):
@@ -703,6 +747,12 @@ def main():
             p.add_argument("--hoehe", type=int, default=1440 if name == "probe" else 720)
             p.add_argument("--stehen", action="store_true", help="keine Runde laufen, nur Kamera um die Figur")
             p.add_argument("--etappen", type=int, default=0, help="nur die ersten n Etappen der Runde")
+            p.add_argument("--ab", type=int, default=0, help="erst mit dieser Etappe anfangen, gezählt ab 0")
+            p.add_argument("--gehen", action="store_true", help="statt der Runde langsam gehen, wenden, zurück, stehen bleiben")
+            p.add_argument("--rundum", choices=GANGARTEN, help="geradeaus in dieser Gangart, die Kamera fährt in sechs Sekunden einmal um ihn herum")
+            p.add_argument("--licht", action="store_true", help="statt der Runde im Waschraum den losen Draht stecken und Licht machen")
+            p.add_argument("--drehen", type=int, default=360, help="mit --rundum: so viele Grad fährt die Kamera, 0 bleibt stehen")
+            p.add_argument("--fps", type=int, default=30, help="Bilder je Sekunde im Clip")
             p.add_argument("--blick", type=int, default=0, help="Kamera so viele Grad zur Seite, 90 zeigt ihn von der Seite")
             p.add_argument("--roh", action="store_true", help="Editor-Bau statt Paket, nur zum schnellen Ansehen")
     p = unter.add_parser("skript")

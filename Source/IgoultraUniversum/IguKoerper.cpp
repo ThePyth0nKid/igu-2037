@@ -1,4 +1,4 @@
-// IGU 2037. Eigener Code, Apache-2.0, siehe LICENSE.
+// Ultra 2037. Eigener Code, Apache-2.0, siehe LICENSE.
 #include "IguKoerper.h"
 
 #include "Camera/CameraComponent.h"
@@ -10,6 +10,7 @@
 #include "Engine/LocalPlayer.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "EngineUtils.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -17,11 +18,15 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "IgoultraUniversum.h"
 #include "IguLaufBild.h"
+#include "IguWaschraum.h"
 #include "InputAction.h"
 #include "InputCoreTypes.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Rendering/SkeletalMeshRenderData.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace
@@ -77,7 +82,21 @@ AIguKoerper::AIguKoerper()
 void AIguKoerper::BeginPlay()
 {
 	Super::BeginPlay();
+	Figur = AlleFiguren()[0];
 	ZieheFigurAn(FigurNetz);
+	FString Wunsch;
+	if (FParse::Value(FCommandLine::Get(), TEXT("IguFigur="), Wunsch))
+	{
+		if (!WerdeFigur(*Wunsch))
+		{
+			UE_LOG(LogIgu, Error, TEXT("Figur %s gibt es nicht."), *Wunsch);
+		}
+	}
+	else if (!StartFigur.IsNone() && StartFigur != Figur.Nummer && !WerdeFigur(StartFigur))
+	{
+		// Im Repo ohne Figuren fehlt ihr Netz. Dann bleibt die erste, das ist kein Fehler.
+		UE_LOG(LogIgu, Display, TEXT("Startfigur %s fehlt, es bleibt %s."), *StartFigur.ToString(), *Figur.Nummer.ToString());
+	}
 	LadeBewegung();
 	Start = FTransform(GetActorRotation(), FVector(GetActorLocation().X, GetActorLocation().Y, SohlenHoehe()));
 }
@@ -118,8 +137,22 @@ void AIguKoerper::LadeBewegung()
 	}
 }
 
+void AIguKoerper::HalteKamera(double Abstand, double Hoehe, double Winkel)
+{
+	bKameraFest = true;
+	KameraArm->SocketOffset = FVector::ZeroVector;
+	KameraArm->TargetOffset = FVector(0.0, 0.0, Hoehe);
+	KameraArm->TargetArmLength = Abstand;
+	Kamera->SetRelativeRotation(FRotator::ZeroRotator);
+	Kamera->SetFieldOfView(Winkel);
+}
+
 void AIguKoerper::SetzeKameraAusgleich(double Hoehe, double Rollen)
 {
+	if (bKameraFest)
+	{
+		return;
+	}
 	// Im Sprint sitzt die Kamera tiefer. Der Boden zieht näher vorbei, das macht das Tempo spürbar.
 	const double Tiefer = 18.0 * SprintAnteil() + 12.0 * VollgasAnteil();
 	KameraStufen = FMath::FInterpTo(KameraStufen, Tiefer, GetWorld()->GetDeltaSeconds(), 3.0);
@@ -171,6 +204,10 @@ void AIguKoerper::Tick(float Zeit)
 	// Es zählt die Taste, nicht das Tempo: In der Kurve wird er langsamer und würde sonst plötzlich schneller drehen.
 	Gang->RotationRate = FRotator(0.0, bRennen ? Bewegung.DrehenSprint : Bewegung.DrehenLaufen, 0.0);
 
+	if (bKameraFest)
+	{
+		return;
+	}
 	const double Folgen = Bewegung.KameraTraegheit;
 	const double Zug = bRennen && Zeit > 0.f ? FMath::Clamp((Tempo - LetztesTempo) / Zeit, 0.0, 12.0) : 0.0;
 	LetztesTempo = Tempo;
@@ -273,6 +310,10 @@ void AIguKoerper::SetupPlayerInputComponent(UInputComponent* Eingabe)
 	// T wie Tabelle. F5 schaltet in Unreal zusätzlich eine Prüfansicht ein.
 	Eingabe->BindKey(EKeys::T, IE_Pressed, this, &AIguKoerper::LadeBewegung);
 	Eingabe->BindKey(EKeys::R, IE_Pressed, this, &AIguKoerper::ZumStart);
+	// L wie Licht. Die Teststrecke bleibt, wie sie ist, R bringt einen zurück.
+	Eingabe->BindKey(EKeys::L, IE_Pressed, this, &AIguKoerper::ZumWaschraum);
+	Eingabe->BindKey(EKeys::E, IE_Pressed, this, &AIguKoerper::Benutzen);
+	Eingabe->BindKey(EKeys::F, IE_Pressed, this, &AIguKoerper::NaechsteFigur);
 	Eingabe->BindKey(EKeys::Gamepad_Special_Left, IE_Pressed, this, &AIguKoerper::ZumStart);
 }
 
@@ -289,7 +330,7 @@ void AIguKoerper::PawnClientRestart()
 
 void AIguKoerper::Laufen(const FInputActionValue& Wert)
 {
-	if (!GetController())
+	if (!GetController() || bFestgehalten)
 	{
 		return;
 	}
@@ -323,7 +364,7 @@ void AIguKoerper::StickUmsehen(const FInputActionValue& Wert)
 
 void AIguKoerper::Umsehen(const FVector2D& Grad)
 {
-	if (AController* Spieler = GetController())
+	if (AController* Spieler = bFestgehalten ? nullptr : GetController())
 	{
 		const FRotator Blick = Spieler->GetControlRotation();
 		const double Neigung = FMath::Clamp(FRotator::NormalizeAxis(Blick.Pitch) + Grad.Y, BlickRunter, BlickHoch);
@@ -335,6 +376,46 @@ void AIguKoerper::ZumStart()
 {
 	Puste = 1.0;
 	SetzeAn(Start.GetLocation(), Start.Rotator().Yaw);
+}
+
+void AIguKoerper::ZumWaschraum()
+{
+	SetzeAn(AIguWaschraum::Ankunft() * 100.0, 0.0);
+}
+
+void AIguKoerper::Benutzen()
+{
+	for (TActorIterator<AIguWaschraum> Es(GetWorld()); Es; ++Es)
+	{
+		Es->Benutze(*this);
+	}
+}
+
+void AIguKoerper::NaechsteFigur()
+{
+	const TArray<FIguFigur> Alle = AlleFiguren();
+	const int32 Jetzt = Alle.IndexOfByPredicate([this](const FIguFigur& Eine) { return Eine.Nummer == Figur.Nummer; });
+	for (int32 Schritt = 1; !bFestgehalten && Schritt < Alle.Num(); ++Schritt)
+	{
+		if (WerdeFigur(Alle[(Jetzt + Schritt) % Alle.Num()].Nummer))
+		{
+			return;
+		}
+	}
+}
+
+void AIguKoerper::HalteFest(bool bFest)
+{
+	bFestgehalten = bFest;
+	if (bFest)
+	{
+		GetCharacterMovement()->StopMovementImmediately();
+		GetCharacterMovement()->DisableMovement();
+	}
+	else
+	{
+		GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+	}
 }
 
 void AIguKoerper::SetzeAn(const FVector& Fuesse, double Gier)
@@ -351,6 +432,12 @@ void AIguKoerper::SetzeAn(const FVector& Fuesse, double Gier)
 
 void AIguKoerper::Beenden()
 {
+	if (bFestgehalten)
+	{
+		// Am Kasten heißt Escape: zurücktreten. Erst danach beendet es das Spiel.
+		Benutzen();
+		return;
+	}
 	UKismetSystemLibrary::QuitGame(this, Cast<APlayerController>(GetController()), EQuitPreference::Quit, false);
 }
 
@@ -397,13 +484,78 @@ void AIguKoerper::DrueckeSprung(bool bGedrueckt)
 
 // ---------------------------------------------------------------- Figur
 
+TArray<FIguFigur> AIguKoerper::AlleFiguren() const
+{
+	FIguFigur Erste;
+	Erste.Nummer = FigurNummer;
+	Erste.Netz = FigurNetz;
+	TArray<FIguFigur> Alle = {Erste};
+	Alle.Append(WeitereFiguren);
+	return Alle;
+}
+
+bool AIguKoerper::WerdeFigur(FName Nummer)
+{
+	const TArray<FIguFigur> Alle = AlleFiguren();
+	const FIguFigur* Neue = Alle.FindByPredicate([Nummer](const FIguFigur& Eine) { return Eine.Nummer == Nummer; });
+	if (!Neue || !Cast<USkeletalMesh>(Neue->Netz.TryLoad()))
+	{
+		return false;
+	}
+	// Erst die Nummer, dann das Netz: Beim Wechsel des Netzes holt sich das Laufbild die Clips dieser Figur.
+	Figur = *Neue;
+	return ZieheFigurAn(Neue->Netz);
+}
+
 bool AIguKoerper::ZieheFigurAn(const FSoftObjectPath& Netz)
 {
-	USkeletalMesh* Figur = Netz.IsNull() ? nullptr : Cast<USkeletalMesh>(Netz.TryLoad());
-	GetMesh()->SetSkeletalMeshAsset(Figur);
-	Klotz->SetVisibility(Figur == nullptr && bKlotzZeigen);
-	UE_LOG(LogIgu, Display, TEXT("Figur %s: %s"), *FigurNummer.ToString(), Figur ? *Figur->GetPathName() : TEXT("Klotz, Netz fehlt"));
-	return Figur != nullptr;
+	USkeletalMesh* Neues = Netz.IsNull() ? nullptr : Cast<USkeletalMesh>(Netz.TryLoad());
+	GetMesh()->SetSkeletalMeshAsset(Neues);
+	Klotz->SetVisibility(Neues == nullptr && bKlotzZeigen);
+	ZieheTeileAn();
+	UE_LOG(LogIgu, Display, TEXT("Figur %s: %s, %d Teile"), *Figur.Nummer.ToString(), Neues ? *Neues->GetPathName() : TEXT("Klotz, Netz fehlt"), Teile.Num());
+	return Neues != nullptr;
+}
+
+void AIguKoerper::ZieheTeileAn()
+{
+	for (USkeletalMeshComponent* Altes : Teile)
+	{
+		Altes->DestroyComponent();
+	}
+	Teile.Reset();
+	const USkeletalMesh* Koerper = GetMesh()->GetSkeletalMeshAsset();
+	const FSkeletalMeshRenderData* Daten = Koerper ? Koerper->GetResourceForRendering() : nullptr;
+	for (int32 Stufe = 0; Daten && Stufe < Daten->LODRenderData.Num(); ++Stufe)
+	{
+		GetMesh()->ShowAllMaterialSections(Stufe);
+		const TArray<FSkelMeshRenderSection>& Stuecke = Daten->LODRenderData[Stufe].RenderSections;
+		for (int32 Nummer = 0; Nummer < Stuecke.Num(); ++Nummer)
+		{
+			const int32 Platz = Stuecke[Nummer].MaterialIndex;
+			if (Koerper->GetMaterials().IsValidIndex(Platz) && Figur.Verdeckt.Contains(Koerper->GetMaterials()[Platz].MaterialSlotName))
+			{
+				GetMesh()->ShowMaterialSection(Platz, Nummer, false, Stufe);
+			}
+		}
+	}
+	for (const FSoftObjectPath& Pfad : Figur.Teile)
+	{
+		USkeletalMesh* Netz = Koerper ? Cast<USkeletalMesh>(Pfad.TryLoad()) : nullptr;
+		if (!Netz)
+		{
+			continue;
+		}
+		USkeletalMeshComponent* Teil = NewObject<USkeletalMeshComponent>(this);
+		Teil->SetupAttachment(GetMesh());
+		Teil->SetSkeletalMeshAsset(Netz);
+		Teil->SetCollisionProfileName(TEXT("NoCollision"));
+		// Jeder Knochen folgt dem gleichnamigen des Körpers. Die Skelette dürfen verschieden sein, die Ruhehaltung nicht.
+		Teil->SetLeaderPoseComponent(GetMesh(), true);
+		Teil->bUseAttachParentBound = true;
+		Teil->RegisterComponent();
+		Teile.Add(Teil);
+	}
 }
 
 bool AIguKoerper::IstKlotz() const
@@ -418,8 +570,8 @@ double AIguKoerper::FussHoehe() const
 
 FBox AIguKoerper::SichtbareGrenzen() const
 {
-	const USkeletalMesh* Figur = IstKlotz() ? nullptr : GetMesh()->GetSkeletalMeshAsset();
-	return Figur ? Figur->GetImportedBounds().TransformBy(GetMesh()->GetComponentTransform()).GetBox() : Klotz->Bounds.GetBox();
+	const USkeletalMesh* Netz = IstKlotz() ? nullptr : GetMesh()->GetSkeletalMeshAsset();
+	return Netz ? Netz->GetImportedBounds().TransformBy(GetMesh()->GetComponentTransform()).GetBox() : Klotz->Bounds.GetBox();
 }
 
 double AIguKoerper::SohlenHoehe() const

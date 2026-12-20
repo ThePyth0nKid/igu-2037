@@ -1,4 +1,4 @@
-// IGU 2037. Eigener Code, Apache-2.0, siehe LICENSE.
+// Ultra 2037. Eigener Code, Apache-2.0, siehe LICENSE.
 #pragma once
 
 #include "Animation/AnimInstance.h"
@@ -38,6 +38,10 @@ struct FIguLaufLage
 	float ArmeFuehren = 0.f;
 	/** 1, wenn Finger und Handgelenke selbst geführt werden statt aus dem Clip. */
 	float HaendeFuehren = 0.f;
+	/** 1, wenn die Laufclips echte Aufnahmen sind. Dann bleibt ihre Bewegung, und gerechnet wird nur Tempo, Fußkontakt und Kurvenlage. */
+	float Aufnahme = 1.f;
+	/** So hoch kommt die Ferse im Schwung, gemessen am Clip. */
+	float Fersenhub = 1.f;
 	/** 1, wenn der Brustkorb ruhig bleibt, statt sich wie im Clip zu drehen. */
 	float BrustRuhig = 0.f;
 	/** So weit dreht sich die Brust im Sprint hin und her, in Grad. */
@@ -70,6 +74,13 @@ struct FIguLaufLage
 	float Ausgleich = 0.f;
 	/** Er bleibt gerade stehen. Dann hat jeder Fuß ein Höchsttempo. */
 	bool bSetztNach = false;
+	/** Wer steht, bleibt stehen: Der Fuß hält seinen Platz in der Welt, auch wenn der Schritt beim Bremsen kürzer wird. */
+	bool bFuesseHalten = true;
+	/** Wo das Netz in der Welt steht. */
+	FTransform NetzOrt = FTransform::Identity;
+	/** Höhe von Ballen und Knöchel, wenn die Sohle am Boden liegt, in cm. Aus der Ruhehaltung der Figur. */
+	float BallenRuhe = 3.f;
+	float KnoechelRuhe = 8.9f;
 	/** Dauer dieses Bildes in s. */
 	float Bildzeit = 0.f;
 };
@@ -94,6 +105,42 @@ private:
 	/** Original ist die Pose vor dem Aufrichten. Aus ihr kommen die Ziele der Füße. */
 	void SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Original);
 
+	/** Wohin ein Fuß soll, im Netz. */
+	struct FFussziel
+	{
+		FVector Ballen = FVector::ZeroVector;
+		FVector Fuss = FVector::ZeroVector;
+		FQuat Drehung = FQuat::Identity;
+		FQuat Zehen = FQuat::Identity;
+	};
+	/** Ein Fuß in der Welt. Versatz ist der Weg von dort, wo ihn der Schritt haben will, zu dort, wo er steht. In cm und Grad. */
+	struct FHalt
+	{
+		FVector Ort = FVector::ZeroVector;
+		FVector Versatz = FVector::ZeroVector;
+		double Gier = 0.0;
+		double GierVersatz = 0.0;
+		/** Um so viel ist der Fuß gegenüber dem Ziel gekippt, weil er aus einer anderen Bewegung kommt. Klingt ab. */
+		FQuat Rest = FQuat::Identity;
+		bool bFest = false;
+		bool bBekannt = false;
+		/** Er hält an: Das Ziel ist der Standplatz, nicht der nächste Schritt. */
+		bool bAnhalten = false;
+		/** 0 bis 1, während er nachgesetzt wird. Sonst -1. */
+		double Schritt = -1.0;
+		double Dauer = 0.3;
+		FVector VersatzVorher = FVector::ZeroVector;
+		FQuat RestVorher = FQuat::Identity;
+		/** Wo der Ballen im vorigen Bild wirklich war, in der Welt, und wie der Fuß im Netz lag. */
+		FVector Ist = FVector::ZeroVector;
+		FQuat IstDrehung = FQuat::Identity;
+	};
+	/** Hält einen stehenden Fuß an seinem Platz. Beim Anhalten setzt er die Füße auf die Standplätze, einen nach dem anderen. Gibt zurück, wie hoch der Fuß dabei gehoben ist, 0 bis 1. */
+	double HalteFuss(int32 Seite, bool bImStand, double Beinlaenge, FFussziel& Ziel);
+	/** Wo die Füße in der Standpose sind. */
+	bool HoleStandplaetze(const FBoneContainer& Knochen, FFussziel (&Ziele)[2]) const;
+
+	FHalt Halt[2];
 	FIguLaufLage Lage;
 	const UAnimSequence* Clips[IguClipZahl] = {};
 	/** So weit ist das Becken gerade abgesenkt, in cm. Auf Stufen folgt es weich. */
@@ -105,6 +152,12 @@ private:
 	bool bBrustBekannt = false;
 	/** Wohin die Füße im vorigen Bild sollten, im Netz, in cm. */
 	FVector LetzterFuss[2] = {FVector::ZeroVector, FVector::ZeroVector};
+	/** Wo die Knöchel dann wirklich waren, also mit gehobener Ferse. */
+	FVector LetzterKnoechel[2] = {FVector::ZeroVector, FVector::ZeroVector};
+	/** So weit war die Ferse im vorigen Bild zusätzlich gehoben, in Grad. */
+	double LetzteFerse[2] = {};
+	/** 1 beim Anhalten, klingt danach ab. Solange folgen Becken und Ferse weich. */
+	double AnhaltenRest = 0.0;
 };
 
 /**
@@ -129,6 +182,14 @@ public:
 	UPROPERTY(Config)
 	bool bHaendeFuehren = true;
 
+	/** Aus: Die alten Korrekturen für gezeichnete Clips greifen und verbiegen die Aufnahme. Nur für die Sabotage. */
+	UPROPERTY(Config)
+	bool bAufnahme = true;
+
+	/** So hoch kommt die Ferse im Schwung. 1 ist richtig, weniger schlurft er. Nur für die Sabotage. */
+	UPROPERTY(Config)
+	float Fersenhub = 1.f;
+
 	/** Aus: Der Brustkorb dreht sich bei jedem Schritt wie im Clip. Nur für die Sabotage. */
 	UPROPERTY(Config)
 	bool bBrustRuhig = true;
@@ -140,6 +201,10 @@ public:
 	/** Aus: Körper und Kamera springen auf jeder Stufe mit der Kapsel. Nur für die Sabotage. */
 	UPROPERTY(Config)
 	bool bStufenGlaetten = true;
+
+	/** Aus: Beim Bremsen und Stehenbleiben rutschen die Füße in die Standpose. Nur für die Sabotage. */
+	UPROPERTY(Config)
+	bool bFuesseHalten = true;
 
 	/** Aus: Die Füße suchen auf Rampe und Treppe keinen Boden. */
 	UPROPERTY(Config)
@@ -180,9 +245,13 @@ private:
 	};
 
 	void LadeClips();
+	/** Was vom Körperbau abhängt: Sohlenhöhe und Schrittlänge. */
+	void MissFigur();
 	void FuehleBoden(float Zeit);
 	void GlaetteStufen(float Zeit, bool bLuft);
 
+	/** Schrittlänge gegenüber dem Grundkörper. Kürzere Beine machen kürzere Schritte, aber nicht im gleichen Maß. */
+	double Wuchs = 1.0;
 	UPROPERTY(Transient) TObjectPtr<UAnimSequence> Clips[IguClipZahl];
 	FClipMass Masse[IguClipZahl];
 	FIguLaufLage Lage;

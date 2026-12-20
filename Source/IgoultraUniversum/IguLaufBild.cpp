@@ -1,4 +1,4 @@
-// IGU 2037. Eigener Code, Apache-2.0, siehe LICENSE.
+// Ultra 2037. Eigener Code, Apache-2.0, siehe LICENSE.
 #include "IguLaufBild.h"
 
 #include "Animation/AnimSequence.h"
@@ -6,6 +6,7 @@
 #include "AnimationRuntime.h"
 #include "BonePose.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "IgoultraUniversum.h"
@@ -18,18 +19,19 @@ namespace
 {
 	struct FClipOrt
 	{
-		const TCHAR* Pfad;
+		/** Dahinter. Davor stehen Ordner und Kürzel der Figur. */
+		const TCHAR* Name;
 		bool bSchleife;
 	};
 
 	const FClipOrt Orte[IguClipZahl] = {
-		{TEXT("/Game/Bewegung/IGU_Idle_Loop.IGU_Idle_Loop"), true},
-		{TEXT("/Game/Bewegung/IGU_Walk_Loop.IGU_Walk_Loop"), true},
-		{TEXT("/Game/Bewegung/IGU_Jog_Fwd_Loop.IGU_Jog_Fwd_Loop"), true},
-		{TEXT("/Game/Bewegung/IGU_Sprint_Loop.IGU_Sprint_Loop"), true},
-		{TEXT("/Game/Bewegung/IGU_Jump_Start.IGU_Jump_Start"), false},
-		{TEXT("/Game/Bewegung/IGU_Jump_Loop.IGU_Jump_Loop"), true},
-		{TEXT("/Game/Bewegung/IGU_Jump_Land.IGU_Jump_Land"), false},
+		{TEXT("A_Stehen"), true},
+		{TEXT("A_Gehen"), true},
+		{TEXT("A_Laufen"), true},
+		{TEXT("A_Sprint"), true},
+		{TEXT("Jump_Start"), false},
+		{TEXT("Jump_Loop"), true},
+		{TEXT("Jump_Land"), false},
 	};
 
 	/** Oberschenkel, Unterschenkel, Fuß, Zehen. Achtung: „L“ im Skelett ist aus Sicht der Figur ihre rechte Seite. */
@@ -61,10 +63,22 @@ namespace
 	constexpr double BeckenTiefer = 26.0;
 	/** So schnell setzt er beim Stehenbleiben einen Fuß nach, in cm/s. */
 	constexpr double NachsetzTempo = 340.0;
+	/** Weiter als so viele cm und Grad hält kein Fuß seinen Platz, dann rutscht er mit. Das gibt es nur bei einer Kehre im vollen Lauf. */
+	constexpr double HaltWeite = 38.0;
+	constexpr double HaltGier = 45.0;
 	/** So weit darf sich die hintere Ferse heben, in Grad. */
 	constexpr double FerseHoch = 62.0;
+	/** So schnell hebt und senkt sie sich beim Bremsen und Nachsetzen, in Grad je Sekunde. */
+	constexpr double FersenTempo = 380.0;
 	/** So weit streckt sich der Fuß gleich nach dem Abdruck, in Grad. */
 	constexpr double FussStrecken = 30.0;
+
+	/** So viel vom Auf und Ab der Aufnahme fällt beim Gehen weg. Beim Menschen sind es 3 bis 5 cm. */
+	constexpr double GehWippenWeg = 0.3;
+	/** Der Läufer der Aufnahme schlägt die Ferse höher, als man es bei 4,5 m/s tut. So viel davon bleibt. */
+	constexpr double FersenhubLaufen = 0.86;
+	/** Im Sprint darf es etwas mehr sein, das hebt auch das Knie. */
+	constexpr double FersenhubSprint = 1.04;
 
 	/** Wie sich die Arme bewegen, in Grad. Vorn ist plus, gemessen gegen den Rumpf. Richtwerte aus dem Sprintsport. */
 	struct FArmzug
@@ -114,8 +128,12 @@ namespace
 	/** So weit geht die Hüfte beim Gehen zu jeder Seite mit dem Bein mit, in Grad. */
 	constexpr double HuefteGehen = 5.0;
 
-	/** So weit vor dem Knöchel träfen sich die gestreckten Finger, in cm. */
+	/** So weit vor dem Knöchel träfen sich die gestreckten Finger höchstens, in cm. Je breiter die Hand und je kürzer die Finger, desto früher. */
 	constexpr double FingerTreffen = 28.0;
+	/** So weit liegen die Fingerspitzen dann auseinander, in cm. So dick ist ein Finger. */
+	constexpr double FingerDick = 1.45;
+	/** Stärker darf das Handgelenk in Ruhe nicht knicken, in Grad. */
+	constexpr double HandKnick = 8.0;
 
 	/** Lage eines Knochens in Ruhe, im Netz. Die Ruhepose kennt jeder Knochen nur gegenüber seinem Elternknochen. */
 	FTransform RuheImNetz(const FBoneContainer& Knochen, FCompactPoseBoneIndex Stelle)
@@ -139,8 +157,8 @@ namespace
 	{
 		return FRotationMatrix::MakeFromXZ(NachRichtung, NachAchse).ToQuat() * FRotationMatrix::MakeFromXZ(VonRichtung, VonAchse).ToQuat().Inverse();
 	}
-	/** Höhe des Ballengelenks, wenn die Sohle am Boden liegt, in cm. */
-	constexpr double BallenRuhe = 1.8;
+	/** Höhe des Beckens beim Grundkörper, in cm. An ihm sind die Schrittlängen eingestellt. */
+	constexpr double BeckenGrund = 94.9;
 
 	double Sanft(double Von, double Bis, double Wert)
 	{
@@ -152,8 +170,8 @@ namespace
 
 double UIguLaufBild::Doppelschritt(double Tempo)
 {
-	// Gehen: übliche Werte für 1,80 m. Laufen und Sprint: Willer 2024, 4,5 m/s mit 1,54 m und 7 m/s mit 2,01 m je Schritt.
-	static const FVector2D Punkte[] = {{0.0, 0.7}, {0.8, 1.05}, {1.6, 1.55}, {3.0, 2.3}, {4.5, 3.08}, {7.0, 4.02}, {9.0, 4.4}, {10.5, 4.7}};
+	// Gehen: 116 Schritte je Minute bei 1,6 m/s, ruhig und schwer. Laufen und Sprint: Willer 2024, 4,5 m/s mit 1,54 m und 7 m/s mit 2,01 m je Schritt.
+	static const FVector2D Punkte[] = {{0.0, 0.7}, {0.8, 1.05}, {1.6, 1.66}, {3.0, 2.3}, {4.5, 3.08}, {7.0, 4.02}, {9.0, 4.4}, {10.5, 4.7}};
 	for (int32 I = 1; I < UE_ARRAY_COUNT(Punkte); ++I)
 	{
 		if (Tempo <= Punkte[I].X)
@@ -167,21 +185,47 @@ double UIguLaufBild::Doppelschritt(double Tempo)
 void UIguLaufBild::NativeInitializeAnimation()
 {
 	Super::NativeInitializeAnimation();
+	MissFigur();
 	LadeClips();
+}
+
+void UIguLaufBild::MissFigur()
+{
+	const USkeletalMesh* Netz = GetSkelMeshComponent() ? GetSkelMeshComponent()->GetSkeletalMeshAsset() : nullptr;
+	if (!Netz)
+	{
+		return;
+	}
+	// In Ruhe liegt die Sohle jeder Figur auf null.
+	const FReferenceSkeleton& Knochen = Netz->GetRefSkeleton();
+	const auto Hoehe = [&Knochen](const FName& Name)
+	{
+		const int32 Stelle = Knochen.FindBoneIndex(Name);
+		return Stelle == INDEX_NONE ? 0.0 : FAnimationRuntime::GetComponentSpaceTransformRefPose(Knochen, Stelle).GetLocation().Z;
+	};
+	Lage.BallenRuhe = 0.5 * (Hoehe(Beine[0][3]) + Hoehe(Beine[1][3]));
+	Lage.KnoechelRuhe = 0.5 * (Hoehe(Beine[0][2]) + Hoehe(Beine[1][2]));
+	// Bei gleichem Tempo wächst der Schritt etwa mit der Beinlänge hoch 0,6 (Alexander 1976, gleiche Froude-Zahl).
+	const double Becken = Hoehe(Rumpf[0]);
+	Wuchs = FMath::Pow(FMath::Clamp(Becken / BeckenGrund, 0.7, 1.3), 0.6);
+	UE_LOG(LogIgu, Display, TEXT("Körperbau: Becken %.2f, Ballen %.2f, Knöchel %.2f cm, Schritt mal %.3f"), Becken, Lage.BallenRuhe, Lage.KnoechelRuhe, Wuchs);
 }
 
 void UIguLaufBild::LadeClips()
 {
+	const AIguKoerper* Koerper = Cast<AIguKoerper>(TryGetPawnOwner());
+	const FIguFigur Figur = Koerper ? Koerper->HoleFigur() : FIguFigur();
 	bVollstaendig = true;
 	for (int32 I = 0; I < IguClipZahl; ++I)
 	{
-		Clips[I] = LoadObject<UAnimSequence>(nullptr, Orte[I].Pfad, nullptr, LOAD_NoWarn | LOAD_Quiet);
+		const FString Pfad = Figur.Clips + Orte[I].Name;
+		Clips[I] = LoadObject<UAnimSequence>(nullptr, *(Pfad + TEXT(".") + FPaths::GetBaseFilename(Pfad)), nullptr, LOAD_NoWarn | LOAD_Quiet);
 		bVollstaendig &= Clips[I] != nullptr;
 	}
 
 	FString Text;
 	TArray<FString> Zeilen;
-	FFileHelper::LoadFileToString(Text, *(FPaths::ProjectContentDir() / TEXT("Daten/Laufclips.csv")));
+	FFileHelper::LoadFileToString(Text, *(FPaths::ProjectContentDir() / Figur.Masse));
 	Text.ParseIntoArrayLines(Zeilen);
 	int32 Gefunden = 0;
 	for (const FString& Zeile : Zeilen)
@@ -206,7 +250,7 @@ void UIguLaufBild::LadeClips()
 	bVollstaendig &= Gefunden == 3;
 	if (!bVollstaendig)
 	{
-		UE_LOG(LogIgu, Warning, TEXT("Laufbild unvollständig: Clips in /Game/Bewegung oder Daten/Laufclips.csv fehlen. Die Figur steht starr."));
+		UE_LOG(LogIgu, Warning, TEXT("Laufbild unvollständig: Clips %s… oder %s fehlen. Die Figur steht starr."), *Figur.Clips, *Figur.Masse);
 	}
 }
 
@@ -270,13 +314,18 @@ void UIguLaufBild::NativeUpdateAnimation(float Zeit)
 		Gesamt += Boden[Nr(Clip)];
 	}
 	Eigen = Gesamt > 0.01 ? Eigen / Gesamt : 1.3;
-	const double Soll = bSchrittAnpassen ? Doppelschritt(Tempo) * Wert.Schrittlaenge : Eigen;
+	const double Soll = bSchrittAnpassen ? Doppelschritt(Tempo) * Wuchs * Wert.Schrittlaenge : Eigen;
 	Lage.Schrittmass = FMath::Clamp(Soll / Eigen, 0.4, 1.6);
 	if (!bLuft)
 	{
 		// Die Schrittfrequenz ergibt sich aus Tempo und tatsächlicher Schrittlänge. Darum rutscht der stehende Fuß nicht.
 		const double Weg = bSchrittAnpassen ? Tempo * Zeit : 3.0 * Zeit;
 		Phase = FMath::Frac(Phase + Weg / (Eigen * Lage.Schrittmass));
+	}
+	if (InBewegung < 0.01 && bFuesseHalten)
+	{
+		// Wer steht, geht mit dem Spielbein los: Es löst sich sofort, das andere trägt.
+		Phase = 0.29;
 	}
 	for (const EIguClip Clip : {EIguClip::Gehen, EIguClip::Laufen, EIguClip::Sprint})
 	{
@@ -301,8 +350,13 @@ void UIguLaufBild::NativeUpdateAnimation(float Zeit)
 		Quer[0] += Anteil * Mass.Seite[0];
 		Quer[1] += Anteil * Mass.Seite[1];
 		// Beim Laufen steht ein Mensch rund 0,2 s und damit einen Meter Weg lang, im Sprint 0,11 s.
-		Lage.StandVor += Anteil * (Clip == EIguClip::Gehen ? 0.24 : Clip == EIguClip::Laufen ? 0.10 : 0.07);
-		Lage.StandNach += Anteil * (Clip == EIguClip::Gehen ? 0.24 : Clip == EIguClip::Laufen ? 0.17 : 0.13);
+		// Beim Gehen steht der Fuß 62 % der Zeit (Perry und Burnfield, Gait Analysis), der Ballen aber erst, wenn er nach der Ferse aufsetzt.
+		const double GehVor = bAufnahme ? 0.23 : 0.24;
+		const double GehNach = bAufnahme ? 0.29 : 0.24;
+		const double LaufVor = bAufnahme ? 0.14 : 0.10;
+		const double LaufNach = bAufnahme ? 0.23 : 0.17;
+		Lage.StandVor += Anteil * (Clip == EIguClip::Gehen ? GehVor : Clip == EIguClip::Laufen ? LaufVor : bAufnahme ? 0.10 : 0.07);
+		Lage.StandNach += Anteil * (Clip == EIguClip::Gehen ? GehNach : Clip == EIguClip::Laufen ? LaufNach : bAufnahme ? 0.145 : 0.13);
 	}
 	for (int32 Seite = 0; Seite < 2; ++Seite)
 	{
@@ -316,7 +370,8 @@ void UIguLaufBild::NativeUpdateAnimation(float Zeit)
 		Lage.StandVor = 0.f;
 		Lage.StandNach = 0.f;
 	}
-	Lage.Wippen = FMath::Lerp(1.0, Wert.Wippen, Boden[Nr(EIguClip::Laufen)] + Boden[Nr(EIguClip::Sprint)]);
+	// Ein gezeichneter Clip hüpft, darum nimmt die Tabelle dort 0,3 davon. Eine Aufnahme wippt richtig, da heißt 0,3: so wie aufgenommen.
+	Lage.Wippen = FMath::Lerp(1.0, bAufnahme ? Wert.Wippen / 0.3 : Wert.Wippen, Boden[Nr(EIguClip::Laufen)] + Boden[Nr(EIguClip::Sprint)]);
 	StehZeit += Zeit;
 	Lage.Zeit[Nr(EIguClip::Stehen)] = FMath::Fmod(StehZeit, Clips[Nr(EIguClip::Stehen)]->GetPlayLength());
 
@@ -348,14 +403,15 @@ void UIguLaufBild::NativeUpdateAnimation(float Zeit)
 	Lage.Gewicht[Nr(EIguClip::Landen)] = Landen * (1.0 - InLuft);
 
 	// Haltung: Die Clips sind gezeichnet und rennen mit 40 Grad Vorlage. Ein Mensch steht und geht fast aufrecht.
-	const double SollRumpf[] = {1.0, 3.0, 0.6 * Wert.Vorlehnen, Wert.Vorlehnen};
+	const double SollRumpf[] = {bAufnahme ? Masse[Nr(EIguClip::Stehen)].Rumpf : 1.0, bAufnahme ? Masse[Nr(EIguClip::Gehen)].Rumpf : 3.0, 0.6 * Wert.Vorlehnen, Wert.Vorlehnen};
 	Lage.Aufrichten = 0.f;
 	Lage.BlickHalten = 0.f;
 	Lage.RumpfMittel = 0.f;
 	for (const EIguClip Clip : {EIguClip::Stehen, EIguClip::Gehen, EIguClip::Laufen, EIguClip::Sprint})
 	{
 		Lage.Aufrichten += Lage.Gewicht[Nr(Clip)] * (Masse[Nr(Clip)].Rumpf - SollRumpf[Nr(Clip)]);
-		Lage.BlickHalten += Lage.Gewicht[Nr(Clip)] * 0.85f;
+		// Wer steht, darf sich umschauen. In Bewegung bleibt der Blick vorn.
+		Lage.BlickHalten += Lage.Gewicht[Nr(Clip)] * (Clip == EIguClip::Stehen && bAufnahme ? 0.f : 0.85f);
 		Lage.RumpfMittel += Lage.Gewicht[Nr(Clip)] * Masse[Nr(Clip)].Rumpf;
 	}
 
@@ -371,7 +427,9 @@ void UIguLaufBild::NativeUpdateAnimation(float Zeit)
 	LetztesTempo = Tempo;
 	const bool bBremst = Schub < 0.1 && Tempo > 1.0 && !bLuft;
 	Lage.Vollgas = Koerper->VollgasAnteil();
+	Lage.Aufnahme = bAufnahme ? 1.f : 0.f;
 	Lage.ArmeFuehren = bArmeFuehren ? 1.f : 0.f;
+	Lage.Fersenhub = Fersenhub;
 	Lage.HaendeFuehren = bHaendeFuehren ? 1.f : 0.f;
 	Lage.BrustRuhig = bBrustRuhig ? 1.f : 0.f;
 	Lage.BrustDrehen = Wert.BrustDrehen;
@@ -385,6 +443,8 @@ void UIguLaufBild::NativeUpdateAnimation(float Zeit)
 	GlaetteStufen(Zeit, bLuft);
 	FuehleBoden(Zeit);
 	Lage.Bildzeit = Zeit;
+	Lage.bFuesseHalten = bFuesseHalten;
+	Lage.NetzOrt = GetSkelMeshComponent()->GetComponentTransform();
 	GetProxyOnGameThread<FIguLaufProxy>().Uebernimm(*this);
 }
 
@@ -557,7 +617,7 @@ void FIguLaufProxy::RichteAuf(FPoseContext& Ausgabe)
 
 	// Nach oben hin immer mehr. Weil die unteren Glieder weniger mitgehen, braucht es oben etwas mehr als das Ziel.
 	// Im Clip nickt der Rumpf bei jedem Schritt. Ein Läufer hält die Vorlage, darum gleicht er im Lauf auch die Abweichung vom Mittel aus.
-	const double Nicken = (Lage.Gewicht[Nr(EIguClip::Laufen)] + Lage.Gewicht[Nr(EIguClip::Sprint)]) * 0.8 * (Ist - Lage.RumpfMittel);
+	const double Nicken = (Lage.Gewicht[Nr(EIguClip::Laufen)] + Lage.Gewicht[Nr(EIguClip::Sprint)]) * 0.8 * (1.0 - Lage.Aufnahme) * (Ist - Lage.RumpfMittel);
 	const double Ganz = (Lage.Aufrichten + Nicken) / 0.78;
 	double Grad[5] = {0.3 * Ganz, 0.65 * Ganz, Ganz, 0.0, 0.0};
 	// Der Blick bleibt geradeaus, ein Hauch nach unten. Wohin der Kopf im Clip schaut, sagt der Vergleich mit der Ruhe.
@@ -571,8 +631,9 @@ void FIguLaufProxy::RichteAuf(FPoseContext& Ausgabe)
 	const double Sprint = Lage.Gewicht[Nr(EIguClip::Sprint)];
 	const double Stelle = 2.0 * UE_DOUBLE_PI * Lage.StandAbstand[0];
 	// „L“ liegt bei minus X.
-	const double Drehen = -(Lauf * ArmLauf.HuefteDrehen + Sprint * ArmSprint.HuefteDrehen) * FMath::Cos(Stelle + 0.5 * UE_DOUBLE_PI);
-	const double Kippen = (Lauf * ArmLauf.HuefteKippen + Sprint * ArmSprint.HuefteKippen) * FMath::Cos(Stelle);
+	const double Gezeichnet = 1.0 - Lage.Aufnahme;
+	const double Drehen = -Gezeichnet * (Lauf * ArmLauf.HuefteDrehen + Sprint * ArmSprint.HuefteDrehen) * FMath::Cos(Stelle + 0.5 * UE_DOUBLE_PI);
+	const double Kippen = Gezeichnet * (Lauf * ArmLauf.HuefteKippen + Sprint * ArmSprint.HuefteKippen) * FMath::Cos(Stelle);
 	const double Seitlich = FMath::RadiansToDegrees(FMath::Atan2(-BlickVorn.X, BlickVorn.Y)) * Lage.BlickHalten;
 	const double Gieren[5] = {Drehen, 0.4 * Drehen, 0.0, -0.5 * Seitlich, -Seitlich};
 	const double Rollen[5] = {Kippen, 0.3 * Kippen, 0.0, 0.0, 0.0};
@@ -583,7 +644,8 @@ void FIguLaufProxy::RichteAuf(FPoseContext& Ausgabe)
 	// Auch im Sprung bleibt sie vorn, sonst schlägt sie beim Wechsel der Clips herum.
 	const double Luft = Lage.Gewicht[Nr(EIguClip::Absprung)] + Lage.Gewicht[Nr(EIguClip::Luft)] + Lage.Gewicht[Nr(EIguClip::Landen)];
 	const double Gang = Gehen + Lauf + Sprint + Luft;
-	const double Ruhig = Sanft(0.0, 0.5, Gang) * Lage.BrustRuhig;
+	// In der Aufnahme des Sprints dreht die Brust mit der Hüfte statt dagegen. Dort führt sie der Code und lässt einen Rest stehen, sonst wirkt der Rücken wie ein Brett.
+	const double Ruhig = Sanft(0.0, 0.5, Gang) * Lage.BrustRuhig * FMath::Lerp(1.0, 0.9 * Sprint / FMath::Max(Gang, 0.01), static_cast<double>(Lage.Aufnahme));
 	const double BrustWeite = 0.5 * Lage.BrustDrehen * (Gehen * BrustGehen + Lauf * ArmLauf.BrustAnteil + Sprint * ArmSprint.BrustAnteil) / FMath::Max(Gang, 0.01);
 	const double BrustGier = FMath::DegreesToRadians(BrustWeite * FMath::Cos(ArmTakt(Lage, 0)));
 	const FVector BrustQuer(FMath::Cos(BrustGier), FMath::Sin(BrustGier), 0.0);
@@ -601,9 +663,15 @@ void FIguLaufProxy::RichteAuf(FPoseContext& Ausgabe)
 			// Im Gehclip dreht die Hüfte verkehrt herum, zusammen mit der Brust. Beim Menschen geht sie mit dem vorderen Bein vor.
 			const double HuefteGier = FMath::DegreesToRadians(-HuefteGehen * FMath::Cos(Stelle + 0.5 * UE_DOUBLE_PI));
 			const FVector Soll = FVector(FMath::Cos(HuefteGier), FMath::Sin(HuefteGier), Quer.Z).GetSafeNormal();
-			const FQuat Dazu = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(Quer, Soll), 0.9 * Gehen * Lage.BrustRuhig);
+			const FQuat Dazu = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(Quer, Soll), 0.9 * Gehen * Lage.BrustRuhig * Gezeichnet);
 			Neu = Dazu * Neu;
 			HuefteQuer = Dazu.RotateVector(Quer);
+			// Der Sprinter der Aufnahme dreht die Hüfte spät, fast zusammen mit der Brust. Im Takt der Beine zieht sie den Schritt nach vorn.
+			const double SprintGier = FMath::DegreesToRadians(-ArmSprint.HuefteDrehen * FMath::Cos(Stelle + 0.5 * UE_DOUBLE_PI));
+			const FVector SprintSoll = FVector(FMath::Cos(SprintGier), FMath::Sin(SprintGier), HuefteQuer.Z).GetSafeNormal();
+			const FQuat ImTakt = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(HuefteQuer, SprintSoll), 0.75 * Sprint * Lage.Aufnahme * Lage.BrustRuhig);
+			Neu = ImTakt * Neu;
+			HuefteQuer = ImTakt.RotateVector(HuefteQuer);
 		}
 		else if (I < 4 && Ruhig > 0.0)
 		{
@@ -614,10 +682,11 @@ void FIguLaufProxy::RichteAuf(FPoseContext& Ausgabe)
 		{
 			// Beim Antritt wechselt die Standpose in zwei, drei Bildern zum Lauf. Die Brust kommt weich nach.
 			const FVector Jetzt = (Neu * RuheGlied[I].Inverse()).RotateVector(FVector::XAxisVector);
-			const double Gier = FMath::Atan2(Jetzt.Y, Jetzt.X);
+			// Die Aufnahme dreht im Sprint von sich aus rund 24 Grad. Die Tabelle macht daraus mehr oder weniger.
+			const double Gier = FMath::Atan2(Jetzt.Y, Jetzt.X) * FMath::Lerp(1.0, Lage.BrustDrehen / 24.0, Lage.Aufnahme * Sanft(0.0, 0.5, Gang) * (1.0 - Sprint));
 			const double Weit = FMath::DegreesToRadians(FMath::Max(BrustTempo, BrustTempoJeGrad * Lage.BrustDrehen)) * Lage.Bildzeit;
 			const double Darf = bBrustBekannt ? FMath::Clamp(Gier, LetzteBrust - Weit, LetzteBrust + Weit) : Gier;
-			Neu = FQuat(FVector::ZAxisVector, Darf - Gier) * Neu;
+			Neu = FQuat(FVector::ZAxisVector, Darf - FMath::Atan2(Jetzt.Y, Jetzt.X)) * Neu;
 			LetzteBrust = Darf;
 			bBrustBekannt = true;
 		}
@@ -628,7 +697,8 @@ void FIguLaufProxy::RichteAuf(FPoseContext& Ausgabe)
 
 void FIguLaufProxy::FuehreArme(FPoseContext& Ausgabe) const
 {
-	const double Lauf = Lage.Gewicht[Nr(EIguClip::Laufen)];
+	// Beim Gehen und Laufen schwingen die Arme der Aufnahme von selbst richtig. Der Sprinter rudert bis 60 Grad zur Seite, darum führt sie dort der Code.
+	const double Lauf = Lage.Gewicht[Nr(EIguClip::Laufen)] * (1.0 - Lage.Aufnahme);
 	const double Sprint = Lage.Gewicht[Nr(EIguClip::Sprint)];
 	const double Stark = (Lauf + Sprint) * Lage.ArmeFuehren;
 	if (Stark < 0.01)
@@ -754,11 +824,24 @@ void FIguLaufProxy::FuehreHaende(FPoseContext& Ausgabe) const
 		const FVector KnoechelOrt = RuheImNetz(Knochen, Knoechel).GetLocation();
 		const FVector Laengs = (KnoechelOrt - RuheHand.GetLocation()).GetSafeNormal();
 		// Die Knöchel stehen weiter auseinander, als die Finger dick sind. Darum laufen die Finger leicht aufeinander zu.
-		const FVector Treffpunkt = KnoechelOrt + Laengs * FingerTreffen;
+		double Breit = 0.0;
+		for (int32 F = 1; F < 4; ++F)
+		{
+			const FCompactPoseBoneIndex Einer = Finde(Finger[Seite][F][0]);
+			const FCompactPoseBoneIndex Nachbar = Finde(Finger[Seite][F + 1][0]);
+			// Quer zur Hand gemessen. Wie weit ein Knöchel weiter vorn sitzt, zählt nicht.
+			Breit = Einer.IsValid() && Nachbar.IsValid() ? FMath::Max(Breit, FVector::VectorPlaneProject(RuheImNetz(Knochen, Einer).GetLocation() - RuheImNetz(Knochen, Nachbar).GetLocation(), Laengs).Size()) : Breit;
+		}
+		const FCompactPoseBoneIndex Spitze = Finde(Finger[Seite][2][2]);
+		const double Lang = Spitze.IsValid() ? 1.25 * FVector::Dist(RuheImNetz(Knochen, Spitze).GetLocation(), KnoechelOrt) : FingerTreffen;
+		const double Treffen = Breit > FingerDick * 1.05 ? FMath::Clamp(Lang / (1.0 - FingerDick / Breit), 1.2 * Lang, FingerTreffen) : FingerTreffen;
+		const FVector Treffpunkt = KnoechelOrt + Laengs * Treffen;
 		// In Ruhe ist das Handgelenk leicht gebeugt. Für die flache Hand liegt die Mittelhand in einer Linie mit dem Unterarm.
 		const FTransform RuheUnterarm = RuheImNetz(Knochen, Knochen.GetParentBoneIndex(HandStelle));
 		const FVector Unterarm = (RuheHand.GetLocation() - RuheUnterarm.GetLocation()).GetSafeNormal();
-		const FQuat HandGerade = FQuat::FindBetweenNormals(Laengs, FMath::Lerp(Laengs, Unterarm, Flach).GetSafeNormal()) * RuheHand.GetRotation();
+		const double Knick = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Laengs | Unterarm, -1.0, 1.0)));
+		const double Gerade = FMath::Max(Flach, Knick > HandKnick ? 1.0 - HandKnick / Knick : 0.0);
+		const FQuat HandGerade = FQuat::FindBetweenNormals(Laengs, FMath::Lerp(Laengs, Unterarm, Gerade).GetSafeNormal()) * RuheHand.GetRotation();
 		const FQuat HandLokal = RuheUnterarm.GetRotation().Inverse() * HandGerade;
 		Ausgabe.Pose[HandStelle].SetRotation(FQuat::Slerp(Ausgabe.Pose[HandStelle].GetRotation(), HandLokal, Hand.Gelenk / Summe).GetNormalized());
 
@@ -790,6 +873,153 @@ void FIguLaufProxy::FuehreHaende(FPoseContext& Ausgabe) const
 			}
 		}
 	}
+}
+
+bool FIguLaufProxy::HoleStandplaetze(const FBoneContainer& Knochen, FFussziel (&Ziele)[2]) const
+{
+	FCompactPose Pose;
+	FBlendedCurve Kurve;
+	UE::Anim::FStackAttributeContainer Merkmale;
+	Pose.SetBoneContainer(&Knochen);
+	Kurve.InitFrom(Knochen);
+	FAnimationPoseData Daten(Pose, Kurve, Merkmale);
+	Clips[Nr(EIguClip::Stehen)]->GetAnimationPose(Daten, FAnimExtractContext(Lage.Zeit[Nr(EIguClip::Stehen)], false, {}, true));
+	FCSPose<FCompactPose> ImNetz;
+	ImNetz.InitPose(Pose);
+	for (int32 Seite = 0; Seite < 2; ++Seite)
+	{
+		const int32 FussNr = Knochen.GetPoseBoneIndexForBoneName(Beine[Seite][2]);
+		const int32 ZehenNr = Knochen.GetPoseBoneIndexForBoneName(Beine[Seite][3]);
+		if (FussNr == INDEX_NONE || ZehenNr == INDEX_NONE)
+		{
+			return false;
+		}
+		const FTransform Fuss = ImNetz.GetComponentSpaceTransform(Knochen.MakeCompactPoseIndex(FMeshPoseBoneIndex(FussNr)));
+		const FTransform Zehen = ImNetz.GetComponentSpaceTransform(Knochen.MakeCompactPoseIndex(FMeshPoseBoneIndex(ZehenNr)));
+		const FQuat Schraege = FQuat::Slerp(FQuat::Identity, Lage.FussNeigung[Seite], Lage.Bodenhaftung);
+		Ziele[Seite].Ballen = FVector(Zehen.GetLocation().X, Zehen.GetLocation().Y, Lage.BallenRuhe + Lage.FussHoehe[Seite] * Lage.Bodenhaftung);
+		Ziele[Seite].Fuss = Ziele[Seite].Ballen + Schraege.RotateVector(Fuss.GetLocation() - Zehen.GetLocation());
+		Ziele[Seite].Drehung = Schraege * Fuss.GetRotation();
+		Ziele[Seite].Zehen = Schraege * Zehen.GetRotation();
+	}
+	return true;
+}
+
+double FIguLaufProxy::HalteFuss(int32 Seite, bool bImStand, double Beinlaenge, FFussziel& Ziel)
+{
+	FHalt& Ich = Halt[Seite];
+	const FHalt& Anderer = Halt[1 - Seite];
+	const FVector Frei = Lage.NetzOrt.TransformPosition(Ziel.Ballen);
+	const double Gier = Lage.NetzOrt.Rotator().Yaw;
+	const double Zeit = Lage.Bildzeit;
+	if (!Lage.bFuesseHalten || !Ich.bBekannt || Lage.Bodenhaftung < 0.5f || FVector::Dist2D(Frei, Ich.Ist) > 130.0)
+	{
+		// In der Luft, nach einem Sprung zum Start oder im ersten Bild gibt es nichts zu halten.
+		Ich = FHalt();
+		Ich.bBekannt = true;
+		Ich.Ort = Ich.Ist = Frei;
+		Ich.Gier = Gier;
+		return 0.0;
+	}
+
+	const bool bWechsel = Ich.bAnhalten != Lage.bSetztNach;
+	Ich.bAnhalten = Lage.bSetztNach;
+	if (bWechsel)
+	{
+		// Ab jetzt gilt ein anderes Ziel. Los geht es dort, wo der Fuß gerade wirklich ist.
+		Ich.Versatz = Ich.Ist - Frei;
+		Ich.GierVersatz = 0.0;
+		Ich.Rest = (Ich.IstDrehung * Ziel.Drehung.Inverse()).GetNormalized();
+		Ich.Schritt = -1.0;
+		Ich.Ort = Ich.Ist;
+		Ich.Gier = Gier;
+	}
+	const auto Setze = [&Ich]
+	{
+		Ich.Schritt = 0.0;
+		Ich.bFest = false;
+		Ich.Dauer = FMath::Clamp(Ich.Versatz.Size2D() / 170.0, 0.22, 0.38);
+		Ich.VersatzVorher = Ich.Versatz;
+		Ich.RestVorher = Ich.Rest;
+	};
+
+	double Gehoben = 0.0;
+	if (Ich.bAnhalten)
+	{
+		if (bWechsel)
+		{
+			// Was unten ist und noch unter die Hüfte reicht, trägt. Alles andere ist schon unterwegs und setzt sich auf seinen Platz.
+			const FVector VonDerHuefte = Lage.NetzOrt.InverseTransformPosition(Ich.Ist);
+			Ich.bFest = Ich.Versatz.Z < 1.8 && FMath::Abs(VonDerHuefte.Y) < 0.42 * Beinlaenge;
+			if (!Ich.bFest)
+			{
+				Setze();
+			}
+		}
+		if (Ich.Schritt >= 0.0)
+		{
+			Ich.Schritt = FMath::Min(1.0, Ich.Schritt + Zeit / Ich.Dauer);
+			const double Weg = 1.0 - FMath::SmoothStep(0.0, 1.0, Ich.Schritt);
+			Ich.Versatz = Ich.VersatzVorher * Weg;
+			Ich.Rest = FQuat::Slerp(FQuat::Identity, Ich.RestVorher, Weg);
+			Gehoben = FMath::Sin(UE_DOUBLE_PI * Ich.Schritt);
+			if (Ich.Schritt >= 1.0)
+			{
+				Ich.Schritt = -1.0;
+				Ich.bFest = true;
+				Gehoben = 0.0;
+			}
+		}
+		else
+		{
+			const double Tiefe = FMath::FInterpConstantTo(Ich.Versatz.Z, 0.0, Zeit, 90.0);
+			Ich.Versatz = FVector(Ich.Ort.X - Frei.X, Ich.Ort.Y - Frei.Y, Tiefe);
+			// Die Sohle legt sich flach, die Richtung des Fußes bleibt.
+			FQuat Kippen;
+			FQuat Richtung;
+			Ich.Rest.ToSwingTwist(FVector::ZAxisVector, Kippen, Richtung);
+			Ich.Rest = FQuat::Slerp(FQuat::Identity, Kippen, FMath::Exp(-14.0 * Zeit)) * Richtung;
+			const double Weit = Ich.Versatz.Size2D();
+			const double WeitAnderer = Anderer.Versatz.Size2D();
+			const double Schief = FMath::RadiansToDegrees(Richtung.GetAngle());
+			if (Anderer.bFest && Anderer.Schritt < 0.0 && Anderer.bAnhalten && (Weit > 2.5 || Schief > 12.0) && (Weit >= WeitAnderer || WeitAnderer <= 2.5))
+			{
+				Setze();
+			}
+		}
+	}
+	else if (bImStand)
+	{
+		if (Ich.bFest)
+		{
+			Ich.Versatz = FVector(Ich.Ort.X - Frei.X, Ich.Ort.Y - Frei.Y, 0.0).GetClampedToMaxSize(HaltWeite) + FVector(0.0, 0.0, Ich.Versatz.Z * FMath::Exp(-14.0 * Zeit));
+			Ich.GierVersatz = FMath::Clamp(FRotator::NormalizeAxis(Ich.Gier - Gier), -HaltGier, HaltGier);
+		}
+		Ich.bFest = true;
+		Ich.Rest = FQuat::Slerp(FQuat::Identity, Ich.Rest, FMath::Exp(-14.0 * Zeit));
+	}
+	else
+	{
+		// Im Schwung holt er den Rückstand auf.
+		Ich.bFest = false;
+		const double Weg = FMath::Exp(-11.0 * Zeit);
+		Ich.Versatz *= Weg;
+		Ich.GierVersatz *= Weg;
+		Ich.Rest = FQuat::Slerp(FQuat::Identity, Ich.Rest, Weg);
+	}
+	Ich.Ort = Frei + Ich.Versatz;
+	Ich.Gier = FRotator::NormalizeAxis(Gier + Ich.GierVersatz);
+
+	const double Hub = Gehoben * FMath::Clamp(2.0 + 0.13 * Ich.VersatzVorher.Size2D(), 2.5, 8.0);
+	const FQuat Drehung = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(Ich.GierVersatz)) * Ich.Rest;
+	// Beim Nachsetzen löst sich zuerst die Ferse.
+	const FQuat Kippen(FVector::XAxisVector, FMath::DegreesToRadians(-20.0 * Gehoben * (1.0 - FMath::Max(0.0, Ich.Schritt))));
+	const FVector VomBallen = (Drehung * Kippen).RotateVector(Ziel.Fuss - Ziel.Ballen);
+	Ziel.Ballen += Lage.NetzOrt.InverseTransformVector(Ich.Versatz) + FVector(0.0, 0.0, Hub);
+	Ziel.Fuss = Ziel.Ballen + VomBallen;
+	Ziel.Drehung = Drehung * Kippen * Ziel.Drehung;
+	Ziel.Zehen = Drehung * Ziel.Zehen;
+	return Gehoben;
 }
 
 void FIguLaufProxy::SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Original)
@@ -827,6 +1057,10 @@ void FIguLaufProxy::SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Orig
 	/** 1, solange der Fuß steht oder er ganz stillsteht. Nur dann darf das Becken für ihn nachgeben. */
 	double Traegt[2] = {1.0, 1.0};
 	double Strecken[2] = {};
+	/** Wie weit jeder Fuß weg ist von dort, wo ihn der Schritt haben will. Dann hebt sich auch im Stehen die Ferse. */
+	double Weg[2] = {};
+	FFussziel Standplatz[2];
+	const bool bAnhalten = Lage.bFuesseHalten && Lage.bSetztNach && HoleStandplaetze(Knochen, Standplatz);
 	{
 		FCSPose<FCompactPose> Vorher;
 		Vorher.InitPose(Original);
@@ -838,7 +1072,8 @@ void FIguLaufProxy::SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Orig
 			const FTransform ZehenOrt = Vorher.GetComponentSpaceTransform(Teil(Seite, 3));
 			Fuss[Seite] = FussOrt.GetLocation();
 			const FVector ZumBallen = ZehenOrt.GetLocation() - Fuss[Seite];
-			Laenge[Seite] = (FVector::Dist(Huefte, Knie) + FVector::Dist(Knie, Fuss[Seite])) * FMath::Lerp(0.998, 0.985, static_cast<double>(Geht));
+			// So lang darf das Bein höchstens werden. 0,985 hieße, das Knie bleibt immer 20 Grad gebeugt, und er schleicht. Beim Gehen streckt ein Mensch es fast ganz.
+			Laenge[Seite] = (FVector::Dist(Huefte, Knie) + FVector::Dist(Knie, Fuss[Seite])) * FMath::Lerp(0.998, FMath::Lerp(0.985, FMath::Lerp(0.991, 0.9965, static_cast<double>(Lage.Gewicht[Nr(EIguClip::Gehen)])), static_cast<double>(Lage.Aufnahme)), static_cast<double>(Geht));
 
 			const double Mass = FMath::Lerp(1.f, Lage.Schrittmass, Geht);
 			// Der kürzere Schritt gilt nur am Boden. Im Schwung behält das Bein seine Weite, sonst fehlen Kniehub und Ferse am Gesäß.
@@ -846,6 +1081,10 @@ void FIguLaufProxy::SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Orig
 				* (1.0 - FMath::SmoothStep(Lage.StandNach + 0.02, Lage.StandNach + 0.16, static_cast<double>(Lage.StandAbstand[Seite])));
 			const double Frei = (0.9 * Lage.Gewicht[Nr(EIguClip::Sprint)] + 0.5 * Lage.Gewicht[Nr(EIguClip::Laufen)]) * (1.0 - ImStand);
 			Fuss[Seite].Y *= FMath::Lerp(Mass, FMath::Max(Mass, 1.0), Frei);
+			const double Hub = Lage.Fersenhub * (1.0 + Lage.Aufnahme * (Lage.Gewicht[Nr(EIguClip::Laufen)] * (FersenhubLaufen - 1.0) + Lage.Gewicht[Nr(EIguClip::Sprint)] * (FersenhubSprint - 1.0)));
+			Fuss[Seite].Z = Lage.KnoechelRuhe + (Fuss[Seite].Z - Lage.KnoechelRuhe) * FMath::Lerp(1.0, Hub, (1.0 - ImStand) * Geht);
+			// Im Schwung bleiben die Zehen beim Menschen rund 1,3 cm über dem Boden (Winter 1992). Darunter sieht es aus, als schleife er.
+			Fuss[Seite].Z += FMath::Max(0.0, Lage.BallenRuhe + 1.4 - ZehenOrt.GetLocation().Z) * (1.0 - ImStand) * Geht * Lage.Aufnahme;
 
 			// Am Boden wandert der Ballen unter dem Körper genau so schnell nach hinten, wie der Körper nach vorn kommt.
 			if (Lage.StandVor > 0.f)
@@ -856,14 +1095,14 @@ void FIguLaufProxy::SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Orig
 				const double NichtGehen = 1.f - Lage.Gewicht[Nr(EIguClip::Gehen)];
 				// Im Sprint setzt ein Fuß im Clip nie ganz auf. Im Stand gehört der Ballen auf den Boden.
 				const double Unten = FMath::SmoothStep(-Vor * 1.25, -Vor * 0.6, Stelle) * (1.0 - FMath::SmoothStep(Nach * 0.95, Nach + 0.05, Stelle));
-				const double Senken = (BallenRuhe - ZehenOrt.GetLocation().Z) * Unten * Geht * NichtGehen;
+				const double Senken = (Lage.BallenRuhe - ZehenOrt.GetLocation().Z) * Unten * Geht * FMath::Max(NichtGehen, static_cast<double>(Lage.Aufnahme));
 				Fuss[Seite].Z += Senken;
 
-				const double Fenster = FMath::SmoothStep(-Vor * 1.7, -Vor, Stelle) * (1.0 - FMath::SmoothStep(Nach, Nach + (NichtGehen > 0.5 ? 0.09 : 0.16), Stelle));
+				const double Fenster = FMath::SmoothStep(-Vor * 1.7, -Vor, Stelle) * (1.0 - FMath::SmoothStep(Nach, Nach + FMath::Lerp(Lage.Aufnahme > 0.5f ? 0.07 : 0.16, 0.09, NichtGehen), Stelle));
 				// Auch kurz davor und danach: Wer tief ist, muss schon im Tempo des Bodens sein, sonst wischt der Fuß beim Aufsetzen.
 				// Es zählt die Höhe nach dem Senken. Beim Gehen schwingt der Fuß tief durch, da gilt das nicht.
-				const double Hoehe = ZehenOrt.GetLocation().Z + Senken - BallenRuhe;
-				const double Tief = (1.0 - FMath::SmoothStep(4.0, 9.0, Hoehe)) * FMath::SmoothStep(-Vor * 2.6, -Vor * 1.8, Stelle) * (1.0 - FMath::SmoothStep(Nach + 0.04, Nach + 0.10, Stelle));
+				const double Hoehe = ZehenOrt.GetLocation().Z + Senken - Lage.BallenRuhe;
+				const double Tief = (1.0 - FMath::SmoothStep(4.0, 9.0, Hoehe)) * FMath::SmoothStep(-Vor * 2.6, -Vor * 1.8, Stelle) * (1.0 - FMath::SmoothStep(Nach + 0.04, Nach + 0.10, Stelle)) * FMath::Lerp(1.0, NichtGehen, static_cast<double>(Lage.Aufnahme));
 				const double Fest = FMath::Max(Fenster, Tief) * Geht;
 				// Der Abstand vom Gelenk zum Ballen muss hier fest sein. Im Clip ändert er sich beim Abrollen, und der Ballen würde mitrutschen.
 				const double Flach = ZumBallen.Size() * 0.87;
@@ -873,7 +1112,7 @@ void FIguLaufProxy::SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Orig
 				// Beim Abdruck streckt sich das Bein nach hinten und die Ferse steigt. Das Becken sackt dafür nicht ab.
 				const double Last = Unten * FMath::Lerp(1.0, 1.0 - FMath::SmoothStep(0.04, 0.10, Stelle), NichtGehen);
 				Traegt[Seite] = FMath::Lerp(1.0, Last, static_cast<double>(Geht));
-				Strecken[Seite] = FussStrecken * NichtGehen * Geht * FMath::SmoothStep(Nach - 0.02, Nach + 0.05, Stelle) * (1.0 - FMath::SmoothStep(Nach + 0.10, Nach + 0.22, Stelle));
+				Strecken[Seite] = FussStrecken * (1.0 - Lage.Aufnahme) * NichtGehen * Geht * FMath::SmoothStep(Nach - 0.02, Nach + 0.05, Stelle) * (1.0 - FMath::SmoothStep(Nach + 0.10, Nach + 0.22, Stelle));
 			}
 
 			const FQuat Schraege = FQuat::Slerp(FQuat::Identity, Lage.FussNeigung[Seite], Haftung);
@@ -881,7 +1120,7 @@ void FIguLaufProxy::SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Orig
 			Ballen[Seite] = Fuss[Seite] + ZumBallen + FVector(0.0, 0.0, Lage.FussHoehe[Seite] * Haftung);
 			Fuss[Seite] = Ballen[Seite] - Schraege.RotateVector(ZumBallen);
 			// Beim Stehenbleiben mischen sich Laufschritt und Standpose. Je nach Moment lägen die Füße weit auseinander, darum hier ein Höchsttempo.
-			if (Lage.bSetztNach)
+			if (Lage.bSetztNach && !Lage.bFuesseHalten)
 			{
 				const FVector Gebremst = LetzterFuss[Seite] + (Fuss[Seite] - LetzterFuss[Seite]).GetClampedToMaxSize(NachsetzTempo * Lage.Bildzeit);
 				Ballen[Seite] += Gebremst - Fuss[Seite];
@@ -890,6 +1129,20 @@ void FIguLaufProxy::SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Orig
 			LetzterFuss[Seite] = Fuss[Seite];
 			FussDrehung[Seite] = FQuat(FVector::XAxisVector, FMath::DegreesToRadians(-Strecken[Seite])) * Schraege * FussOrt.GetRotation();
 			ZehenDrehung[Seite] = Schraege * ZehenOrt.GetRotation();
+
+			FFussziel Ziel = {Ballen[Seite], Fuss[Seite], FussDrehung[Seite], ZehenDrehung[Seite]};
+			if (bAnhalten)
+			{
+				Ziel = Standplatz[Seite];
+			}
+			const bool bImStand = Geht > 0.5f ? Lage.StandAbstand[Seite] > -Lage.StandVor && Lage.StandAbstand[Seite] < Lage.StandNach : Lage.StandAbstand[Seite] < Lage.StandNach - 0.02;
+			const double Gehoben = HalteFuss(Seite, bImStand, Laenge[Seite], Ziel);
+			Ballen[Seite] = Ziel.Ballen;
+			Fuss[Seite] = Ziel.Fuss;
+			FussDrehung[Seite] = Ziel.Drehung;
+			ZehenDrehung[Seite] = Ziel.Zehen;
+			Weg[Seite] = Halt[Seite].Versatz.Size2D();
+			Traegt[Seite] = bAnhalten ? (Halt[Seite].bFest ? 1.0 : 0.25) : Traegt[Seite] * (1.0 - Gehoben);
 		}
 	}
 
@@ -899,6 +1152,9 @@ void FIguLaufProxy::SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Orig
 	FTransform Mitte = Ausgabe.Pose[Becken];
 	FVector BeckenOrt = Mitte.GetLocation();
 	BeckenOrt.Z = BeckenRuhe + (BeckenOrt.Z - BeckenRuhe) * FMath::Lerp(1.f, Lage.Wippen, Haftung) + 2.0 * Lage.Gewicht[Nr(EIguClip::Sprint)] * Haftung;
+	// Beim Gehen ist unser Schritt etwas länger als in der Aufnahme, darum sinkt das Becken beim Aufsetzen tiefer. Dafür steigt es über dem Standbein weniger hoch.
+	const double GehTief = BeckenRuhe - 6.7;
+	BeckenOrt.Z -= GehWippenWeg * Lage.Aufnahme * Lage.Gewicht[Nr(EIguClip::Gehen)] * Haftung * FMath::Max(0.0, BeckenOrt.Z - GehTief);
 	Mitte.SetLocation(Neigung.RotateVector(BeckenOrt) + FVector(0.0, 0.0, Lage.Ausgleich));
 	Mitte.SetRotation(Neigung * Mitte.GetRotation());
 	Ausgabe.Pose[Becken] = Mitte;
@@ -912,7 +1168,9 @@ void FIguLaufProxy::SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Orig
 		{
 			const FVector Huefte = Geneigt.GetComponentSpaceTransform(Teil(Seite, 0)).GetLocation();
 			const FVector VomBallen = Fuss[Seite] - Ballen[Seite];
-			if (Geht > 0.5f && Fuss[Seite].Y < Huefte.Y && FVector::Dist(Huefte, Fuss[Seite]) > Laenge[Seite])
+			const double Loesen = FMath::Max(FMath::GetMappedRangeValueClamped(FVector2D(0.5, 0.8), FVector2D(0.0, 1.0), static_cast<double>(Geht)), FMath::SmoothStep(3.0, 14.0, Weg[Seite]));
+			double Ferse = 0.0;
+			if (Loesen > 0.0 && Fuss[Seite].Y < Huefte.Y && FVector::Dist(Huefte, Fuss[Seite]) > Laenge[Seite])
 			{
 				double Zuwenig = 0.0;
 				double Genug = FerseHoch;
@@ -922,21 +1180,39 @@ void FIguLaufProxy::SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Orig
 					const FVector Ort = Ballen[Seite] + FQuat(FVector::XAxisVector, FMath::DegreesToRadians(-Probe)).RotateVector(VomBallen);
 					(FVector::Dist(Huefte, Ort) > Laenge[Seite] ? Zuwenig : Genug) = Probe;
 				}
-				const FQuat Heben(FVector::XAxisVector, FMath::DegreesToRadians(-Genug * FMath::GetMappedRangeValueClamped(FVector2D(0.5, 0.8), FVector2D(0.0, 1.0), Geht)));
+				Ferse = Genug * Loesen;
+			}
+			if (Lage.bFuesseHalten && (bAnhalten || AnhaltenRest > 0.0))
+			{
+				Ferse = FMath::FInterpConstantTo(LetzteFerse[Seite], Ferse, static_cast<double>(Lage.Bildzeit), FersenTempo);
+			}
+			LetzteFerse[Seite] = Ferse;
+			if (Ferse > 0.01)
+			{
+				const FQuat Heben(FVector::XAxisVector, FMath::DegreesToRadians(-Ferse));
 				Fuss[Seite] = Ballen[Seite] + Heben.RotateVector(VomBallen);
 				FussDrehung[Seite] = Heben * FussDrehung[Seite];
 			}
-			const FVector Weg = Huefte - Fuss[Seite];
-			const double Flach = Weg.SizeSquared2D();
+			// Senkt sich beim Stehenbleiben auch noch die Ferse, käme deren Weg zum Höchsttempo dazu. Darum gilt es hier noch einmal für den Knöchel.
+			// Hält der Fuß seinen Platz, übernimmt das der Winkel der Ferse. Beides zusammen zöge den Ballen in den Boden.
+			if (Lage.bSetztNach && !Lage.bFuesseHalten)
+			{
+				Fuss[Seite] = LetzterKnoechel[Seite] + (Fuss[Seite] - LetzterKnoechel[Seite]).GetClampedToMaxSize(NachsetzTempo * Lage.Bildzeit);
+			}
+			LetzterKnoechel[Seite] = Fuss[Seite];
+			const FVector ZurHuefte = Huefte - Fuss[Seite];
+			const double Flach = ZurHuefte.SizeSquared2D();
 			const double Reicht = FMath::Square(Laenge[Seite]);
-			Tiefer = FMath::Max(Tiefer, Traegt[Seite] * (Reicht > Flach ? Weg.Z - FMath::Sqrt(Reicht - Flach) : BeckenTiefer));
+			Tiefer = FMath::Max(Tiefer, Traegt[Seite] * (Reicht > Flach ? ZurHuefte.Z - FMath::Sqrt(Reicht - Flach) : BeckenTiefer));
 		}
 	}
 	// In der Ebene gilt das sofort, sonst rutscht der Fuß. Auf Stufen springt der nötige Wert von Tritt zu Tritt, da folgt das Becken weich.
 	Tiefer = FMath::Clamp(Tiefer, 0.0, BeckenTiefer);
 	const double Jetzt = FMath::Clamp((FMath::Abs(Lage.FussHoehe[0]) + FMath::Abs(Lage.FussHoehe[1]) + FMath::Abs(Lage.Ausgleich)) / 10.0, 0.0, 1.0);
 	Uneben = FMath::Max(Jetzt, Uneben - 1.2 * Lage.Bildzeit);
-	Abgesenkt = FMath::Lerp(Tiefer, FMath::FInterpTo(Abgesenkt, Tiefer, static_cast<double>(Lage.Bildzeit), 6.0), Uneben);
+	// Beim Anhalten wechselt das tragende Bein, auch da gibt das Becken weich nach.
+	AnhaltenRest = bAnhalten ? 1.0 : FMath::Max(0.0, AnhaltenRest - 4.0 * Lage.Bildzeit);
+	Abgesenkt = FMath::Lerp(Tiefer, FMath::FInterpTo(Abgesenkt, Tiefer, static_cast<double>(Lage.Bildzeit), FMath::Lerp(14.0, 6.0, Uneben)), FMath::Max(Uneben, AnhaltenRest));
 	Ausgabe.Pose[Becken].AddToTranslation(FVector(0.0, 0.0, -Abgesenkt * Haftung));
 
 	// 4. Beine so beugen, dass die Füße am Ziel sind. Die Zehen bleiben flach, auch wenn die Ferse steigt.
@@ -964,6 +1240,8 @@ void FIguLaufProxy::SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Orig
 		Fertig.Add(FBoneTransform(Teil(Seite, 1), KnieOrt));
 		Fertig.Add(FBoneTransform(Teil(Seite, 2), FussOrt));
 		Fertig.Add(FBoneTransform(Teil(Seite, 3), ZehenOrt));
+		Halt[Seite].Ist = Lage.NetzOrt.TransformPosition(ZehenOrt.GetLocation());
+		Halt[Seite].IstDrehung = FussOrt.GetRotation();
 	}
 	Fertig.Sort(FCompareBoneTransformIndex());
 	Neu.SafeSetCSBoneTransforms(Fertig);
