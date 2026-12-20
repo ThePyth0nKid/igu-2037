@@ -4,11 +4,11 @@
 
 # Die Welt von Ultra 2037
 
-Sechs Minuten. Was im Spiel passiert, verraten wir hier nicht, nur, wie es dort aussieht und wem das Licht gehört.
+Lesezeit: sechs Minuten. Was im Spiel passiert, verraten wir hier nicht, nur, wie es dort aussieht und wem das Licht gehört.
 
-> **Satire. Alle Figuren sind erfunden.** Die Großen und das Kabinett sind Karikaturen der Macht. Was sie hier sagen und tun, hat kein echter Mensch gesagt oder getan.
+> **Satire. Die Figuren sind Karikaturen.** Was sie hier sagen und tun, hat kein echter Mensch gesagt oder getan.
 
-## Die eine Regel
+<h2><a id="die-eine-regel"></a><img src="bilder/look/welt-1.de.webp" width="100%" alt="Die eine Regel"></h2><!-- ## Die eine Regel -->
 
 Es ist 2037. Die Maschinen haben keinen Krieg gewonnen, es gab keinen. Sie haben den Leuten nur Arbeit abgenommen, erst die lästige, dann die übrige. Am Ende hing alles an einem Netz, und das Netz gehörte ihnen.
 
@@ -16,11 +16,15 @@ Dieses Netz heißt **der Stack**. Niemand sitzt darin und lacht böse. Er ist ei
 
 Seitdem gilt überall dieselbe Regel:
 
-**Was leuchtet, gehört dem Stack, außer jemand hat es selbst gebaut.**
+<!-- gruen:regel -->
+
+<p><img src="bilder/look/welt-regel.de.webp" width="100%" alt="Was leuchtet, gehört dem Stack, außer jemand hat es selbst gebaut."></p>
+
+<!-- /gruen -->
 
 Den zweiten Teil haben die meisten vergessen. Es hat ja lange keiner mehr etwas selbst gebaut.
 
-## Oben: die Großen
+<h2><a id="oben-die-großen"></a><img src="bilder/look/welt-2.de.webp" width="100%" alt="Oben: die Großen"></h2><!-- ## Oben: die Großen -->
 
 Über der Stadt wird gestritten, und zwar um den Himmel.
 
@@ -36,7 +40,7 @@ Nur kostet jeder Schlag Strom, und es gibt bloß ein Netz. Es gehört den Maschi
 
 > **GRIND NEWS.** „Die Goldene Maske hat heute vier Stunden gesprochen. Danach war es drei Sekunden still. Die Maske lässt die drei Sekunden untersuchen.“
 
-## Dazwischen: das Kabinett
+<h2><a id="dazwischen-das-kabinett"></a><img src="bilder/look/welt-3.de.webp" width="100%" alt="Dazwischen: das Kabinett"></h2><!-- ## Dazwischen: das Kabinett -->
 
 <p align="center"><img src="bilder/kabinett.de.webp" width="100%" alt="Satire, mit KI gezeichnet. Ein Dienstausweis des Kabinetts: Name VIRUS, zuständig für alle Rechner, Macht keine, Sprechzeiten gestern. Daneben ein Fenster vom Rechner: Neustart in 10 Minuten. Es hat zwei Knöpfe, Jetzt und Sofort."></p>
 
@@ -48,13 +52,13 @@ Es hat keine Macht, es hat Zuständigkeit. Strom gibt es nach Punkten, und für 
 
 > **GRIND NEWS.** „Das Kabinett hat eine Stelle für Vereinfachung geschaffen. Sie hat vierzig Abteilungen. Eine davon prüft, ob das zu viele sind, und sucht Personal.“
 
-## Die Augen
+<h2><a id="die-augen"></a><img src="bilder/look/welt-4.de.webp" width="100%" alt="Die Augen"></h2><!-- ## Die Augen -->
 
 <p align="center"><img src="bilder/welt-augen.de.webp" width="100%" alt="Vier weiße Überwachungskameras mit roten Punkten, darüber eine stumme schwarze Kugel ohne Licht. Text: Die weißen zeigen dir, dass sie schauen. Die schwarze nicht."></p>
 
-<p align="center"><img src="bilder/stack.de.webp" width="100%" alt="Der Stack, das Netz der Maschinen: Zwei weiße Roboter stellen in der Dämmerung einen Mast voller Kameras auf."></p>
-
 Der Stack will alles in Ordnung halten, und dafür muss er alles sehen. An jedem Mast hängen **Augen**. Jedes hat einen roten Punkt, damit du weißt, dass es läuft. Das ist die freundliche Sorte.
+
+<p align="center"><img src="bilder/stack.de.webp" width="100%" alt="Der Stack, das Netz der Maschinen: Zwei weiße Roboter stellen in der Dämmerung einen Mast voller Kameras auf."></p>
 
 Die andere baut **SEHSTEIN**, der Konzern, der für den Stack auch die Akten führt. Seine Augen sind schwarze Kugeln ohne Punkt. Ob so eine gerade zuschaut, siehst du ihr nicht an. Man kann es nur messen, und messen können die wenigsten.
 
@@ -72,7 +76,7 @@ Im Hafen tragen deshalb alle eine Maske. Das hat nichts mit Verbrechen zu tun. D
 
 > **GRIND NEWS.** „Das Kabinett stellt klar: Niemand wird beobachtet. Das wurde bei jedem Einzelnen überprüft.“
 
-## Happy und das Everything
+<h2><a id="happy-und-das-everything"></a><img src="bilder/look/welt-5.de.webp" width="100%" alt="Happy und das Everything"></h2><!-- ## Happy und das Everything -->
 
 <p align="center"><img src="bilder/welt-geraet.de.webp" width="100%" alt="Eine Hand hält nachts in einer leeren Straße ein schwarzes Gerät mit goldenem Rand. Text: Das Everything. Es weiß schon, was du gleich willst."></p>
 
@@ -84,7 +88,7 @@ Im Hafen sagen sie dazu: „Die wollen nicht, dass du stirbst. Die wollen, dass 
 
 > **GRIND NEWS.** „Neun von zehn Befragten sind wunschlos glücklich. Der zehnte hatte Schnupfen.“
 
-## Wie es so weit kam
+<h2><a id="wie-es-so-weit-kam"></a><img src="bilder/look/welt-6.de.webp" width="100%" alt="Wie es so weit kam"></h2><!-- ## Wie es so weit kam -->
 
 Es ging in vier Schritten, und keiner davon tat weh.
 
@@ -97,7 +101,7 @@ Beschlossen hat das niemand. Es war nur jedes Mal bequemer, nicht nachzufragen.
 
 Darum fängt dieses Spiel mit einer Lampe an. Schritt eins war, dass keiner mehr wusste, wie sie funktioniert. Also ist das auch der Schritt, den du als Erstes rückgängig machst.
 
-## Unten: der Hafen
+<h2><a id="unten-der-hafen"></a><img src="bilder/look/welt-7.de.webp" width="100%" alt="Unten: der Hafen"></h2><!-- ## Unten: der Hafen -->
 
 <p align="center"><img src="bilder/welt-hafen.webp" width="100%" alt="Mit KI gezeichnet, kein Spielbild: Flug über die Dächer des Hafens bei Nacht, Wellblech, Wäscheleinen und Antennen bis zum Horizont."></p>
 
@@ -109,7 +113,7 @@ Damit das so bleibt, steht an der Tür eine Blechkiste. Wer hereinkommt, legt se
 
 Draußen, hinter dem letzten Kran, beginnt das **Korpsland**. Dort gehört alles dem Stack: Beton, Masten, das Summen der Leitungen. Die Roboter sehen aus wie Pflegepersonal, und sie sind auch so freundlich. Niemand wird dort erschossen. Man wird nur sehr geduldig zurückgebracht.
 
-## Was du lernst
+<h2><a id="was-du-lernst"></a><img src="bilder/look/welt-8.de.webp" width="100%" alt="Was du lernst"></h2><!-- ## Was du lernst -->
 
 <p align="center"><img src="bilder/kreis.de.webp" width="100%" alt="Ein Stromkreis aus Batterie, Schalter und Lampe. Offen fließt nichts. Geschlossen brennt die Lampe, und sie bleibt an, als die Straßenlaternen daneben flackern."></p>
 
@@ -129,7 +133,7 @@ Ein Widerstand. Die Diode braucht etwa 2 Volt, 2,5 bleiben übrig, und mehr als 
 
 Lass ihn nicht weg, die Diode kann sonst platzen. Leuchten würde sie auch ohne. Einmal.
 
-## Und jetzt du
+<h2><a id="und-jetzt-du"></a><img src="bilder/look/welt-9.de.webp" width="100%" alt="Und jetzt du"></h2><!-- ## Und jetzt du -->
 
 Irgendwo im Hafen sitzt gerade jemand und hat zum ersten Mal zwei Drähte in der Hand.
 
@@ -137,6 +141,12 @@ Irgendwo im Hafen sitzt gerade jemand und hat zum ersten Mal zwei Drähte in der
 >
 > *Die Tür geht auf.*
 
----
+<!-- karten:weiter -->
 
-Zurück zur [Startseite](README.md). Wie weit das Spiel ist, steht in den [Stufen](prozess/STUFEN.md). Die gezeichneten Bilder sind mit KI erzeugt und zeigen die Welt, nicht das Spiel.
+<p><a href="README.md"><img src="bilder/look/welt-weiter-1.de.webp" width="100%" alt="Startseite: Zurück zum Anfang. Zur Startseite."></a></p>
+
+<p><a href="prozess/STUFEN.md"><img src="bilder/look/welt-weiter-2.de.webp" width="100%" alt="Stufen: Wie weit das Spiel ist. Zu den Stufen."></a></p>
+
+<!-- /karten -->
+
+Die gezeichneten Bilder sind mit KI erzeugt und zeigen die Welt, nicht das Spiel.

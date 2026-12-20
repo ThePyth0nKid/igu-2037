@@ -8,9 +8,9 @@
 
 You are down in the harbour, putting together your first lamp. Nearly every lamp in the city belongs to the machines. This one you build yourself.
 
-Ultra 2037 is going to be a game in which you learn how electricity and radio really work, until nobody up there can switch off your light any more. We're still building it, and you can watch. You can't play anything yet, but there is already [a man running](#what-actually-works-today) around the test track, in his underwear.
+Ultra 2037 is going to be a game in which you learn how electricity and radio really work, until nobody up there can switch off your light any more. We're still building it, and you can watch. You can't play anything yet, but there is already [somebody running](#what-actually-works-today) around the test track, in their underwear.
 
-## Up there
+<h2><a id="up-there"></a><img src="bilder/look/readme-1.en.webp" width="100%" alt="Up there"></h2><!-- ## Up there -->
 
 <p align="center"><img src="bilder/oben.en.webp" width="100%" alt="On the left the Funkenkaiser with violet wings, lances raining from the sky around him: ten thousand lances in orbit, he calls it protection. On the right the Golden Mask in golden armour, roaring in a storm of newspapers: afraid of nothing on earth, except silence."></p>
 
@@ -20,7 +20,7 @@ The **Golden Mask** has been talking since somebody switched on its microphone. 
 
 Both of them want to save the world, preferably from each other. The power for that comes out of the same grid as the street lamp outside your door.
 
-## Down here
+<h2><a id="down-here"></a><img src="bilder/look/readme-2.en.webp" width="100%" alt="Down here"></h2><!-- ## Down here -->
 
 Down here, there's you.
 
@@ -36,7 +36,7 @@ Then somebody up there lands another blow. Until now, your own light flickered a
 
 After that it gets bigger. You send Morse code with light, take machines apart and build your own devices out of the pieces. Later, you go on the air yourself.
 
-## In between
+<h2><a id="in-between"></a><img src="bilder/look/readme-3.en.webp" width="100%" alt="In between"></h2><!-- ## In between -->
 
 <p align="center"><img src="bilder/kabinett.en.webp" width="100%" alt="Satire, drawn with AI, the stamp is on the card itself. A Cabinet staff ID: name VIRUS, responsible for all computers, power none, office hours yesterday. Next to it a computer window: Restart in 10 minutes. It has two buttons, Now and Right now."></p>
 
@@ -46,7 +46,7 @@ Between those two and you sits the **Cabinet**. It is not allowed to decide anyt
 
 The work is done by the **Stack**. Its robots put up masts, the masts carry cameras, and whatever they see goes into your file. As of just now, it says that you are reading this.
 
-## And now the news
+<h2><a id="and-now-the-news"></a><img src="bilder/look/readme-4.en.webp" width="100%" alt="And now the news"></h2><!-- ## And now the news -->
 
 <p align="center"><img src="bilder/grind-news.en.webp" width="100%" alt="GRIND NEWS. Vera Hertz reads the news at her desk. During the weather the door on the right opens and two robots walk in. Then the desk is empty and the door stands open."></p>
 
@@ -69,17 +69,17 @@ Every evening on **GRIND NEWS**, Vera Hertz reads out the truth without noticing
 
 **More of this:** [The world of Ultra 2037](WELT.en.md) tells you why everybody in the harbour wears a mask, what the tin box by the door of the bar is for, and what else Vera has reported.
 
-## Where this is going
+<h2><a id="where-this-is-going"></a><img src="bilder/look/readme-gruen.en.webp" width="100%" alt="Where this is going: 1. The physics is real. 2. You fight machines, never people. 3. Rough, 16 and up."></h2><!-- ## Where this is going -->
 
-- **The physics is real.** If it works in the game, it should work on your kitchen table.
-- **You fight machines,** never people. There are no guns.
-- **Rough, 16 and up.** It gets grim. Vera still does the weather.
+1. If it works in the game, it should work on your kitchen table.
+2. There are no guns.
+3. It gets grim. Vera still does the weather.
 
 <p align="center"><img src="bilder/zielbild.webp" width="100%" alt="Target look, not the game: four moving scenes from our first prototype. People in warm light at the harbour, a camera on a wall, a robot between containers, a guard robot in a spotlight."></p>
 
 This is how the harbour should look one day. These shots are from our first prototype, dated 17 December 2026. It isn't playable. We've since started over: grey and playable first, beautiful later.
 
-## What actually works today
+<h2><a id="what-actually-works-today"></a><img src="bilder/look/readme-5.en.webp" width="100%" alt="What actually works today"></h2><!-- ## What actually works today -->
 
 <p align="center"><img src="bilder/heute.webp" width="100%" alt="The game today, 19 December 2026: a figure in its underwear runs across a grey test track, up a ramp and up a flight of stairs."></p>
 
@@ -91,9 +91,9 @@ You run. A figure in its underwear walks, jogs, sprints and jumps across a grey 
 
 <p align="center"><img src="bilder/stufen.en.webp" width="100%" alt="Six stages on the way to the first hour: You run (in progress), Make light (next), The light on the other side, The fight, The whole hour in grey, Beautiful and loud (all open)."></p>
 
-The first hour exists as text, 18 moments long. None of them has been built. What each stage has to do before we call it done is in our [list of stages](prozess/STUFEN.md) (German).
+Stage 0 is the test track, the story starts with stage 1. The first hour exists as text, 18 moments long. None of them has been built. What each stage has to do before we call it done is in our [list of stages](prozess/STUFEN.en.md).
 
-## How we build it
+<h2><a id="how-we-build-it"></a><img src="bilder/look/readme-6.en.webp" width="100%" alt="How we build it"></h2><!-- ## How we build it -->
 
 <p align="center"><img src="bilder/ablauf.en.webp" width="100%" alt="A human has the last word. Three AI roles: one builds, one checks, the red team breaks things."></p>
 
@@ -101,15 +101,27 @@ We build with AI agents, and one of them has a single job: break it. On 19 Decem
 
 A human still has the last word. His name is Nelson. On that same day every test for sprinting was green, and he took one look and said it was a bit weird, like a puppet on a string. He was right: the arms never swung forward, and no test had asked about them.
 
-We write these stories down, in the [build diary](prozess/TAGEBUCH.md) and in our list of [traps](prozess/FALLEN.md). Both are in German.
+We write these stories down, in the [build diary](prozess/TAGEBUCH.en.md) and in our list of [traps](prozess/FALLEN.md). The traps are in German for now.
 
-## Join in
+<h2><a id="join-in"></a><img src="bilder/look/readme-7.en.webp" width="100%" alt="Join in"></h2><!-- ## Join in -->
 
-What helps most right now: build it on your machine and tell us where it gets stuck. Nobody but us has tried yet. The [build instructions](LIESMICH.en.md) are in English, most of the other docs are still German. Issues and pull requests in English are welcome.
+What helps most right now: build it on your machine and tell us where it gets stuck. Nobody but us has tried yet.
 
-## Satire and licence
+<!-- karten:mitmachen -->
 
-**Satire. All characters are fictional.** The Higher-Ups and the Cabinet are caricatures of power. Nothing they say or do here was said or done by a real person. Please send complaints to the Cabinet. It's responsible for those, too.
+<p><a href="LIESMICH.en.md"><img src="bilder/look/readme-mitmachen-1.en.webp" width="100%" alt="Build it: Build it on your machine and tell us where it gets stuck. Build instructions."></a></p>
+
+<p><a href="MITMACHEN.en.md"><img src="bilder/look/readme-mitmachen-2.en.webp" width="100%" alt="Join in: How a contribution gets in. Contributing."></a></p>
+
+<p><a href="prozess/LIESMICH.en.md"><img src="bilder/look/readme-mitmachen-3.en.webp" width="100%" alt="How we work: Who builds, who checks, who decides. Our process."></a></p>
+
+<!-- /karten -->
+
+Issues and pull requests in English are welcome.
+
+<h2><a id="satire-and-licence"></a><img src="bilder/look/readme-8.en.webp" width="100%" alt="Satire and licence"></h2><!-- ## Satire and licence -->
+
+**Satire. The characters are caricatures.** Nothing they say or do here was said or done by a real person. Please send complaints to the Cabinet. It's responsible for those, too.
 
 The drawn pictures come from our own clips and were made with AI. They show the world, not the game.
 

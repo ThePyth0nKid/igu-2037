@@ -4,11 +4,11 @@
 
 # The world of Ultra 2037
 
-Six minutes. No plot spoilers, just what it looks like and who owns the light there.
+Reading time: six minutes. No plot spoilers, just what it looks like and who owns the light there.
 
-> **Satire. All characters are fictional.** The Higher-Ups and the Cabinet are caricatures of power. Nothing they say or do here was said or done by a real person.
+> **Satire. The characters are caricatures.** Nothing they say or do here was said or done by a real person.
 
-## The one rule
+<h2><a id="the-one-rule"></a><img src="bilder/look/welt-1.en.webp" width="100%" alt="The one rule"></h2><!-- ## The one rule -->
 
 It is 2037. The machines never won a war. There wasn't one. They just took work off people's hands, the tedious part first, then the rest. In the end everything hung on one network, and the network was theirs.
 
@@ -16,11 +16,15 @@ That network is called **the Stack**. Nobody sits inside it cackling. It is a ma
 
 Since then, one rule applies everywhere:
 
-**If it glows, it belongs to the Stack, unless somebody built it themselves.**
+<!-- gruen:regel -->
+
+<p><img src="bilder/look/welt-regel.en.webp" width="100%" alt="If it glows, it belongs to the Stack, unless somebody built it themselves."></p>
+
+<!-- /gruen -->
 
 Most people have forgotten the second half. It has been a while since anyone built anything.
 
-## Up there: the Higher-Ups
+<h2><a id="up-there-the-higher-ups"></a><img src="bilder/look/welt-2.en.webp" width="100%" alt="Up there: the Higher-Ups"></h2><!-- ## Up there: the Higher-Ups -->
 
 There is a fight going on above the city, and it is about the sky.
 
@@ -36,7 +40,7 @@ But every blow costs power, and there is only one grid. It belongs to the machin
 
 > **GRIND NEWS.** "The Golden Mask spoke for four hours today. Afterwards there were three seconds of silence. The Mask has ordered an inquiry into the three seconds."
 
-## In between: the Cabinet
+<h2><a id="in-between-the-cabinet"></a><img src="bilder/look/welt-3.en.webp" width="100%" alt="In between: the Cabinet"></h2><!-- ## In between: the Cabinet -->
 
 <p align="center"><img src="bilder/kabinett.en.webp" width="100%" alt="Satire, drawn with AI. A Cabinet staff ID: name VIRUS, responsible for all computers, power none, office hours yesterday. Next to it a computer window: Restart in 10 minutes. It has two buttons, Now and Right now."></p>
 
@@ -48,13 +52,13 @@ It has no power, it has responsibilities. Electricity is rationed by points, and
 
 > **GRIND NEWS.** "The Cabinet has created an office for simplification. It has forty departments. One of them is looking into whether that is too many, and is hiring."
 
-## The eyes
+<h2><a id="the-eyes"></a><img src="bilder/look/welt-4.en.webp" width="100%" alt="The eyes"></h2><!-- ## The eyes -->
 
 <p align="center"><img src="bilder/welt-augen.en.webp" width="100%" alt="Four white surveillance cameras with red dots, above them a silent black sphere without any light. Text: The white ones let you know they are watching. The black one does not."></p>
 
-<p align="center"><img src="bilder/stack.en.webp" width="100%" alt="The Stack, the network of machines: two white robots put up a mast covered in cameras at dusk."></p>
-
 The Stack wants everything in order, and for that it has to see everything. There are **eyes** on every mast. Each has a red dot, so you know it is running. That is the friendly kind.
+
+<p align="center"><img src="bilder/stack.en.webp" width="100%" alt="The Stack, the network of machines: two white robots put up a mast covered in cameras at dusk."></p>
 
 The other kind is made by **SEHSTEIN**, the corporation that also keeps the files for the Stack. Its eyes are black spheres without a dot. You cannot tell by looking whether one of them is watching. You can only measure it, and hardly anyone knows how.
 
@@ -72,7 +76,7 @@ That is why everybody in the harbour wears a mask. It has nothing to do with cri
 
 > **GRIND NEWS.** "The Cabinet wishes to make clear that nobody is being watched. This has been checked for every single person."
 
-## Happy and the Everything
+<h2><a id="happy-and-the-everything"></a><img src="bilder/look/welt-5.en.webp" width="100%" alt="Happy and the Everything"></h2><!-- ## Happy and the Everything -->
 
 <p align="center"><img src="bilder/welt-geraet.en.webp" width="100%" alt="At night, in an empty street, a hand holds a black device with a golden rim. Text: The Everything. It already knows what you want next."></p>
 
@@ -84,7 +88,7 @@ In the harbour they say: "They don't want you dead. They want you smiling and pa
 
 > **GRIND NEWS.** "Nine out of ten people surveyed are perfectly happy. The tenth had a cold."
 
-## How it came to this
+<h2><a id="how-it-came-to-this"></a><img src="bilder/look/welt-6.en.webp" width="100%" alt="How it came to this"></h2><!-- ## How it came to this -->
 
 It took four steps, and none of them hurt.
 
@@ -97,7 +101,7 @@ Nobody ever decided this. It was just more convenient, every single time, not to
 
 That is why this game starts with a lamp. Forgetting how one works came first. So that is the first thing you undo.
 
-## Down here: the harbour
+<h2><a id="down-here-the-harbour"></a><img src="bilder/look/welt-7.en.webp" width="100%" alt="Down here: the harbour"></h2><!-- ## Down here: the harbour -->
 
 <p align="center"><img src="bilder/welt-hafen.webp" width="100%" alt="Drawn with AI, not gameplay: a flight over the roofs of the harbour at night, corrugated iron, washing lines and antennas all the way to the horizon."></p>
 
@@ -109,7 +113,7 @@ To keep it that way, there is a tin box by the door. If you come in, you put you
 
 Beyond the last crane, the **Korpsland** begins, "corps" as in army. Everything there belongs to the Stack: concrete, masts, the hum of the power lines. The robots look like nursing staff, and they are just as friendly. Nobody gets shot there. You are merely brought back, very patiently.
 
-## What you learn
+<h2><a id="what-you-learn"></a><img src="bilder/look/welt-8.en.webp" width="100%" alt="What you learn"></h2><!-- ## What you learn -->
 
 <p align="center"><img src="bilder/kreis.en.webp" width="100%" alt="A circuit with a battery, a switch and a lamp. Open means nothing flows. Closed, the lamp lights up, and it stays on while the street lamps next to it flicker."></p>
 
@@ -129,7 +133,7 @@ A resistor. The LED needs about 2 volts, which leaves 2.5, and it should not get
 
 Don't leave it out, the LED can burst. It would light up without one, too. Once.
 
-## And now you
+<h2><a id="and-now-you"></a><img src="bilder/look/welt-9.en.webp" width="100%" alt="And now you"></h2><!-- ## And now you -->
 
 Somewhere in the harbour, somebody is holding two wires for the first time in their life.
 
@@ -137,6 +141,12 @@ Somewhere in the harbour, somebody is holding two wires for the first time in th
 >
 > *The door opens.*
 
----
+<!-- karten:weiter -->
 
-Back to the [front page](README.en.md). To see how far along the game is, check the [stages](prozess/STUFEN.md) (German). The drawn pictures were made with AI and show the world, not the game.
+<p><a href="README.en.md"><img src="bilder/look/welt-weiter-1.en.webp" width="100%" alt="Front page: Back to the start. Front page."></a></p>
+
+<p><a href="prozess/STUFEN.en.md"><img src="bilder/look/welt-weiter-2.en.webp" width="100%" alt="Stages: How far along the game is. Stages."></a></p>
+
+<!-- /karten -->
+
+The drawn pictures were made with AI and show the world, not the game.

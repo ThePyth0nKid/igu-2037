@@ -10,7 +10,7 @@ Du sitzt unten im Hafen und schraubst deine erste Lampe zusammen. Fast jede Lamp
 
 Ultra 2037 wird ein Spiel, in dem du lernst, wie Strom und Funk wirklich funktionieren, bis dir da oben keiner mehr das Licht ausknipst. Wir bauen noch daran, und du kannst zusehen. Spielen kannst du noch nichts, aber auf der Teststrecke [rennt schon einer](#was-heute-wirklich-geht), in Unterhose.
 
-## Oben
+<h2><a id="oben"></a><img src="bilder/look/readme-1.de.webp" width="100%" alt="Oben"></h2><!-- ## Oben -->
 
 <p align="center"><img src="bilder/oben.de.webp" width="100%" alt="Links der Funkenkaiser mit violetten Schwingen, um ihn regnen Lanzen vom Himmel: Zehntausend Lanzen im Orbit, er nennt es Schutz. Rechts die Goldene Maske in goldener Rüstung, brüllend in einem Sturm aus Zeitungen: Fürchtet nichts auf der Welt, außer Stille."></p>
 
@@ -20,7 +20,7 @@ Die **Goldene Maske** redet, seit jemand ihr Mikrofon eingeschaltet hat. Es ist 
 
 Beide wollen die Welt retten, am liebsten voreinander. Den Strom dafür ziehen sie aus demselben Netz, an dem die Laterne vor deiner Tür hängt.
 
-## Unten
+<h2><a id="unten"></a><img src="bilder/look/readme-2.de.webp" width="100%" alt="Unten"></h2><!-- ## Unten -->
 
 Unten bist du.
 
@@ -36,7 +36,7 @@ Dann schlägt oben wieder einer zu. Bisher hat dabei jedes Mal auch dein Licht g
 
 Danach wird es größer. Du morst mit Licht, zerlegst Maschinen und baust aus ihren Teilen eigene Geräte. Später funkst du selbst.
 
-## Dazwischen
+<h2><a id="dazwischen"></a><img src="bilder/look/readme-3.de.webp" width="100%" alt="Dazwischen"></h2><!-- ## Dazwischen -->
 
 <p align="center"><img src="bilder/kabinett.de.webp" width="100%" alt="Satire, mit KI gezeichnet, der Stempel steht auf dem Ausweis. Ein Dienstausweis des Kabinetts: Name VIRUS, zuständig für alle Rechner, Macht keine, Sprechzeiten gestern. Daneben ein Fenster vom Rechner: Neustart in 10 Minuten. Es hat zwei Knöpfe, Jetzt und Sofort."></p>
 
@@ -46,11 +46,11 @@ Zwischen denen da oben und dir sitzt das **Kabinett**. Es darf nichts entscheide
 
 Die Arbeit macht der **Stack**. Seine Roboter stellen Masten auf, an den Masten hängen Kameras, und was die sehen, kommt in deine Akte. Seit eben steht darin, dass du das hier liest.
 
-## Und jetzt die Nachrichten
+<h2><a id="und-jetzt-die-nachrichten"></a><img src="bilder/look/readme-4.de.webp" width="100%" alt="Und jetzt die Nachrichten"></h2><!-- ## Und jetzt die Nachrichten -->
 
 <p align="center"><img src="bilder/grind-news.de.webp" width="100%" alt="GRIND NEWS. Vera Hertz liest am Pult ihre Meldungen vor. Beim Wetter geht rechts die Tür auf, und zwei Roboter kommen herein. Danach ist das Pult leer, und die Tür steht offen."></p>
 
-Vera Hertz liest bei **GRIND NEWS** jeden Abend die Wahrheit vor und merkt es nicht. Darum wird sie jeden Abend abgeholt. Am nächsten sitzt sie wieder da und wünscht einen guten Abend.
+Vera Hertz liest bei **GRIND NEWS** jeden Abend die Wahrheit vor und merkt es nicht. Darum wird sie jeden Abend abgeholt. Am nächsten Abend sitzt sie wieder da und wünscht einen guten Abend.
 
 <details>
 <summary>Die ganze Meldung zum Nachlesen</summary>
@@ -69,17 +69,17 @@ Vera Hertz liest bei **GRIND NEWS** jeden Abend die Wahrheit vor und merkt es ni
 
 **Mehr davon:** In der [Welt von Ultra 2037](WELT.md) steht, warum im Hafen alle Masken tragen, wozu an der Tür der Bar eine Blechkiste steht und was Vera sonst noch gemeldet hat.
 
-## So soll es werden
+<h2><a id="so-soll-es-werden"></a><img src="bilder/look/readme-gruen.de.webp" width="100%" alt="So soll es werden: 1. Die Technik stimmt. 2. Du kämpfst gegen Maschinen, nie gegen Menschen. 3. Rau, ab 16."></h2><!-- ## So soll es werden -->
 
-- **Die Technik stimmt.** Was im Spiel brennt, soll auch auf deinem Küchentisch brennen.
-- **Du kämpfst gegen Maschinen,** nie gegen Menschen. Schusswaffen gibt es keine.
-- **Rau, ab 16.** Es geht hart zu. Das Wetter liest weiterhin Vera.
+1. Was im Spiel brennt, soll auch auf deinem Küchentisch brennen.
+2. Schusswaffen gibt es keine.
+3. Es geht hart zu. Das Wetter liest weiterhin Vera.
 
 <p align="center"><img src="bilder/zielbild.webp" width="100%" alt="Zielbild, nicht das Spiel: vier bewegte Szenen aus unserem ersten Prototyp. Menschen im warmen Licht am Hafen, eine Kamera an einer Hauswand, ein Roboter zwischen Containern, ein Wachroboter im Scheinwerfer."></p>
 
 So soll der Hafen einmal aussehen. Die Szenen stammen aus unserem ersten Prototyp, Stand 17. Dezember 2026, und spielen kann man sie nicht. Danach haben wir neu angefangen: erst grau und spielbar, dann schön.
 
-## Was heute wirklich geht
+<h2><a id="was-heute-wirklich-geht"></a><img src="bilder/look/readme-5.de.webp" width="100%" alt="Was heute wirklich geht"></h2><!-- ## Was heute wirklich geht -->
 
 <p align="center"><img src="bilder/heute.webp" width="100%" alt="Das Spiel heute, 19. Dezember 2026: Eine Figur in Unterhose rennt über eine graue Teststrecke, eine Rampe hinauf und eine Treppe hoch."></p>
 
@@ -89,11 +89,11 @@ Man rennt. Eine Figur in Unterhose geht, läuft, sprintet und springt über eine
 
 **Dranbleiben:** Clips vom Bau gibt es auf [TikTok](https://www.tiktok.com/@nelson.igoultra), [YouTube](https://www.youtube.com/@massenueberwachung) und [Instagram](https://www.instagram.com/nelson.ultra/). Und mit einem kostenlosen GitHub-Konto sagt dir diese Seite Bescheid, sobald es etwas zum Herunterladen gibt: oben *Watch*, dann *Custom*, Haken bei *Releases*, *Apply*.
 
-<p align="center"><img src="bilder/stufen.de.webp" width="100%" alt="Sechs Stufen bis zur ersten Stunde: Du rennst (läuft), Licht machen (als Nächstes), Das Licht gegenüber, Der Kampf, Die ganze Stunde in Grau, Schön und laut (alle offen)."></p>
+<p align="center"><img src="bilder/stufen.de.webp" width="100%" alt="Sechs Stufen bis zur ersten Stunde: Du rennst (in Arbeit), Licht machen (als Nächstes), Das Licht gegenüber, Der Kampf, Die ganze Stunde in Grau, Schön und laut (alle offen)."></p>
 
-Die erste Stunde steht als Text, 18 Momente lang. Gebaut ist davon noch keiner. Was jede Stufe können muss, bevor wir sie fertig nennen, steht bei den [Stufen](prozess/STUFEN.md).
+Stufe 0 ist die Teststrecke, die Geschichte beginnt mit Stufe 1. Die erste Stunde steht als Text, 18 Momente lang. Gebaut ist davon noch keiner. Was jede Stufe können muss, bevor wir sie fertig nennen, steht bei den [Stufen](prozess/STUFEN.md).
 
-## Wie wir bauen
+<h2><a id="wie-wir-bauen"></a><img src="bilder/look/readme-6.de.webp" width="100%" alt="Wie wir bauen"></h2><!-- ## Wie wir bauen -->
 
 <p align="center"><img src="bilder/ablauf.de.webp" width="100%" alt="Das letzte Wort hat ein Mensch. Drei KI-Rollen: Der Bau baut, der Prüfer prüft, Team Rot macht kaputt."></p>
 
@@ -103,13 +103,23 @@ Das letzte Wort hat trotzdem ein Mensch. Er heißt Nelson. Am selben Tag waren a
 
 Solche Geschichten schreiben wir auf, im [Bautagebuch](prozess/TAGEBUCH.md) und in der Liste der [Fallen](prozess/FALLEN.md).
 
-## Mitmachen
+<h2><a id="mitmachen"></a><img src="bilder/look/readme-7.de.webp" width="100%" alt="Mitmachen"></h2><!-- ## Mitmachen -->
 
-Am meisten hilft gerade, wenn du es auf deinem Rechner baust und schreibst, wo es hakt. Das hat außer uns noch niemand probiert. Wie das geht, steht in der [Bauanleitung](LIESMICH.md) und unter [Mitmachen](MITMACHEN.md). Wie wir arbeiten, steht [hier](prozess/LIESMICH.md).
+Am meisten hilft gerade, wenn du es auf deinem Rechner baust und schreibst, wo es hakt. Das hat außer uns noch niemand probiert.
 
-## Satire und Lizenz
+<!-- karten:mitmachen -->
 
-**Satire. Alle Figuren sind erfunden.** Die Großen und das Kabinett sind Karikaturen der Macht. Was sie hier sagen und tun, hat kein echter Mensch gesagt oder getan. Beschwerden nimmt das Kabinett entgegen, es ist dafür zuständig.
+<p><a href="LIESMICH.md"><img src="bilder/look/readme-mitmachen-1.de.webp" width="100%" alt="Bauen: Bau es auf deinem Rechner und schreib, wo es hakt. Zur Bauanleitung."></a></p>
+
+<p><a href="MITMACHEN.md"><img src="bilder/look/readme-mitmachen-2.de.webp" width="100%" alt="Mitmachen: So kommt ein Beitrag hinein. Zum Mitmachen."></a></p>
+
+<p><a href="prozess/LIESMICH.md"><img src="bilder/look/readme-mitmachen-3.de.webp" width="100%" alt="Wie wir arbeiten: Wer baut, wer prüft, wer entscheidet. Zum Ablauf."></a></p>
+
+<!-- /karten -->
+
+<h2><a id="satire-und-lizenz"></a><img src="bilder/look/readme-8.de.webp" width="100%" alt="Satire und Lizenz"></h2><!-- ## Satire und Lizenz -->
+
+**Satire. Die Figuren sind Karikaturen.** Was sie hier sagen und tun, hat kein echter Mensch gesagt oder getan. Beschwerden nimmt das Kabinett entgegen, es ist dafür zuständig.
 
 Die gezeichneten Bilder stammen aus unseren eigenen Einspielern und sind mit KI erzeugt. Sie zeigen die Welt, nicht das Spiel.
 

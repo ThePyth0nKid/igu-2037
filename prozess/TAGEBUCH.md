@@ -2,9 +2,11 @@
 
 # Bautagebuch
 
+*[Read this in English](TAGEBUCH.en.md)*
+
 Neuestes oben. Hier steht auch, was nicht geklappt hat.
 
-## 19.12.2026 · Grün ist nicht gut
+<h2><a id="19122026--grün-ist-nicht-gut"></a><img src="../bilder/look/prozess-tagebuch-1.de.webp" width="100%" alt="19.12.2026 · Grün ist nicht gut"></h2><!-- ## 19.12.2026 · Grün ist nicht gut -->
 
 **Morgens gab es einen Plan, abends rennt jemand.** Das Projekt ist neu angelegt, startet per Doppelklick ohne Editor, und ein Autopilot läuft die Teststrecke allein ab.
 
