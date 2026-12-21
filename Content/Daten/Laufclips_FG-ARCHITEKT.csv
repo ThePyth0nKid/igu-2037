@@ -1,5 +1,5 @@
 Clip;Rolle;TempoMs;StandmitteL;StandmitteR;BallenL;BallenR;Rumpf;SeiteL;SeiteR
 ARCH_A_Gehen;Gehen;1,543;0,4708;0,9708;7,15;7,15;4,61;-3,26;3,26
 ARCH_A_Laufen;Laufen;3,501;0,5396;0,0396;-4,38;-4,38;14,04;-3,03;3,03
-ARCH_A_Sprint;Sprint;4,775;0,0062;0,5062;-1,57;-1,57;11,30;-9,15;9,15
+ARCH_A_Sprint;Sprint;4,708;0,0083;0,5083;-0,45;-0,45;8,60;-4,53;4,53
 ARCH_A_Stehen;Stehen;0;0;0;0;0;-0,59;0;0

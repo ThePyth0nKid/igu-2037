@@ -23,6 +23,18 @@ enum class EIguClip : uint8
 
 constexpr int32 IguClipZahl = static_cast<int32>(EIguClip::Zahl);
 
+/** Eine Scheibe der Hülle des bekleideten Rumpfes, in Ruhe, in cm. Steht in Content/Daten/Huelle_<Nummer>.csv, gemessen mit werkzeug/kleiderhuelle.py. */
+struct FIguScheibe
+{
+	double Hoehe = 0.0;
+	/** Halbe Breite, und wie weit der Rumpf nach vorn und hinten reicht. */
+	double Breite = 0.0;
+	double Vorn = 0.0;
+	double Hinten = 0.0;
+	/** Woran die Scheibe hängt: 0 Hüfte, 1 Wirbel, 2 Brust. */
+	int32 Knochen = 0;
+};
+
 /** Alles, was ein Bild braucht. Wird im Spiel gerechnet und dann an die Posenrechnung übergeben. */
 struct FIguLaufLage
 {
@@ -83,6 +95,14 @@ struct FIguLaufLage
 	float KnoechelRuhe = 8.9f;
 	/** Dauer dieses Bildes in s. */
 	float Bildzeit = 0.f;
+	/** 1, wenn Hände und Unterarme außerhalb der Kleiderhülle bleiben. */
+	float KleidFrei = 1.f;
+	/** 1, wenn das Knie dorthin beugt, wohin es in der Aufnahme beugt, und Ober- und Unterschenkel sich danach drehen. */
+	float KnieAusClip = 1.f;
+	/** Nur für Sabotagen, sonst 0: Fuß weiter auswärts, Becken weiter vorgekippt, Hand im Sprint weiter zur Mitte. Grad. */
+	float FussGierDazu = 0.f;
+	float KreuzDazu = 0.f;
+	float EinwaertsDazu = 0.f;
 };
 
 class UIguLaufBild;
@@ -102,6 +122,8 @@ private:
 	void RichteAuf(FPoseContext& Ausgabe);
 	void FuehreArme(FPoseContext& Ausgabe) const;
 	void FuehreHaende(FPoseContext& Ausgabe) const;
+	/** Spreizt den Oberarm so weit ab, dass Hand und Unterarm nicht in Jacke oder Hose stecken. */
+	void HalteAbstand(FPoseContext& Ausgabe);
 	/** Original ist die Pose vor dem Aufrichten. Aus ihr kommen die Ziele der Füße. */
 	void SetzeKoerper(FPoseContext& Ausgabe, const FCompactPose& Original);
 
@@ -158,6 +180,17 @@ private:
 	double LetzteFerse[2] = {};
 	/** 1 beim Anhalten, klingt danach ab. Solange folgen Becken und Ferse weich. */
 	double AnhaltenRest = 0.0;
+	/** Hülle des bekleideten Rumpfes und Radius des Ärmels am Unterarm, in cm. Leer heißt: Die Figur hat keine. */
+	TArray<FIguScheibe> Huelle;
+	double Aermel = 4.0;
+	/** So weit ist jeder Oberarm gerade für die Kleidung abgespreizt, im Bogenmaß. Geht weich zurück. */
+	double KleidWinkel[2] = {};
+	/** Wo die Achse des Knies im Oberschenkel und im Unterschenkel liegt, je Seite. Aus der Aufnahme gelernt, sobald das Knie deutlich beugt. */
+	FVector KnieAchse[2][2] = {{FVector::ZeroVector, FVector::ZeroVector}, {FVector::ZeroVector, FVector::ZeroVector}};
+	bool bKnieBekannt[2] = {};
+	/** 1, wenn der Fuß frei am Unterschenkel hängt, 0, wenn der Boden ihn führt. Wechselt weich. */
+	double Haengt[2] = {};
+	double Loest[2] = {1.0, 1.0};
 };
 
 /**
@@ -210,6 +243,22 @@ public:
 	UPROPERTY(Config)
 	bool bFuesseAufBoden = true;
 
+	/** Aus: Hände und Unterarme fahren durch Jacke und Hose, wie in der Aufnahme eines schmalen Läufers. Nur für die Sabotage. */
+	UPROPERTY(Config)
+	bool bKleidFrei = true;
+
+	/** Aus: Das Knie beugt stur geradeaus, auch wenn Oberschenkel und Fuß in der Aufnahme schräg stehen. Nur für die Sabotage. */
+	UPROPERTY(Config)
+	bool bKnieAusClip = true;
+
+	/** Nur für Sabotagen, sonst 0: Fuß um so viel Grad weiter auswärts, Becken weiter vorgekippt, Hand im Sprint weiter zur Mitte. */
+	UPROPERTY(Config)
+	float FussGierDazu = 0.f;
+	UPROPERTY(Config)
+	float KreuzDazu = 0.f;
+	UPROPERTY(Config)
+	float EinwaertsDazu = 0.f;
+
 	/** Länge eines Doppelschritts in m bei einem Tempo in m/s. */
 	static double Doppelschritt(double Tempo);
 
@@ -254,6 +303,8 @@ private:
 	double Wuchs = 1.0;
 	UPROPERTY(Transient) TObjectPtr<UAnimSequence> Clips[IguClipZahl];
 	FClipMass Masse[IguClipZahl];
+	TArray<FIguScheibe> Huelle;
+	double Aermel = 4.0;
 	FIguLaufLage Lage;
 	bool bVollstaendig = false;
 

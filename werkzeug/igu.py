@@ -82,6 +82,11 @@ SABOTAGEN = {
     "hilfen": ("-ini:Game:[/Script/IgoultraUniversum.IguWaschraum]:bHilfen=False", "IGU.Licht.Hilfen"),
     "halten": ("-ini:Game:[/Script/IgoultraUniversum.IguLaufBild]:bFuesseHalten=False", "IGU.Rennen.Nachsetzen"),
     "fuesse": ("-ini:Game:[/Script/IgoultraUniversum.IguLaufBild]:bFuesseAufBoden=False", "IGU.Rennen.FuesseAufRampe"),
+    "kleid": ("-ini:Game:[/Script/IgoultraUniversum.IguLaufBild]:bKleidFrei=False", "IGU.Rennen.KleidFrei"),
+    "kreuz": ("-ini:Game:[/Script/IgoultraUniversum.IguLaufBild]:KreuzDazu=20", "IGU.Rennen.RumpfForm"),
+    "kniepol": ("-ini:Game:[/Script/IgoultraUniversum.IguLaufBild]:bKnieAusClip=False", "IGU.Rennen.BeinGerade"),
+    "fussgier": ("-ini:Game:[/Script/IgoultraUniversum.IguLaufBild]:FussGierDazu=25", "IGU.Rennen.BeinGerade"),
+    "gesicht": ("-ini:Game:[/Script/IgoultraUniversum.IguLaufBild]:EinwaertsDazu=22", "IGU.Rennen.SprintForm"),
 }
 PRUEFTABELLE = WURZEL / "werkzeug" / "bewegung_pruefung.csv"
 UNGELESEN = re.compile(r"Bewegung\.csv: .*lässt sich nicht lesen|Laufbild unvollständig")
@@ -679,7 +684,8 @@ def clip(a):
     ordner, seit = neuer_ordner("clip"), time.time() - 1
     datei = ordner / "startprobe.json"
     code = starte(vorn + [f"-IguStartprobe={datei}", "-IguMessdauer=6", "-benchmark", f"-fps={a.fps}", "-dumpmovie", "-RenderOffscreen", "-traceautostart=0", *runde(a),  # ohne Fenster, stört niemanden
-                   f"-ResX={a.breite}", f"-ResY={a.hoehe}", "-windowed", "-unattended", f"-abslog={ordner / 'spiel.log'}"],
+                   f"-ResX={a.breite}", f"-ResY={a.hoehe}", "-windowed", "-unattended", f"-abslog={ordner / 'spiel.log'}"]
+                  + (["-dpcvars=r.MotionBlurQuality=0"] if a.scharf else []),
                   ordner / "ausgabe.txt", 900)
     bilder = sorted(x for x in (ablage / "Screenshots").rglob("MovieFrame*")
                     if re.fullmatch(r"MovieFrame\d+", x.stem) and x.stat().st_mtime >= seit)
@@ -755,6 +761,7 @@ def main():
             p.add_argument("--fps", type=int, default=30, help="Bilder je Sekunde im Clip")
             p.add_argument("--blick", type=int, default=0, help="Kamera so viele Grad zur Seite, 90 zeigt ihn von der Seite")
             p.add_argument("--roh", action="store_true", help="Editor-Bau statt Paket, nur zum schnellen Ansehen")
+            p.add_argument("--scharf", action="store_true", help="ohne Bewegungsunschärfe. Sie verdeckt Fehler an Händen und Füßen")
     p = unter.add_parser("skript")
     p.add_argument("datei")
     p.set_defaults(tut=skript)
